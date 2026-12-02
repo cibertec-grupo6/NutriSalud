@@ -1,5 +1,7 @@
 package pe.com.nutrisalud.api.model.dto.request;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Data;
@@ -11,10 +13,12 @@ public class EvaluacionSaltoRequest {
     private Long trabajadorId;
 
     @NotNull(message = "El alcance en reposo es obligatorio")
-    @Positive(message = "El alcance en reposo debe ser mayor a cero")
+    @DecimalMin(value = "100.0", message = "Ingresa el alcance en centímetros (ej. 220). El valor mínimo es 100.0 cm")
+    @DecimalMax(value = "280.0", message = "El alcance en reposo no puede superar los 280.0 cm")
     private Double alcanceReposoCm;
 
     @NotNull(message = "El alcance con salto es obligatorio")
-    @Positive(message = "El alcance con salto debe ser mayor a cero")
+    @DecimalMin(value = "100.0", message = "Ingresa el alcance en centímetros (ej. 260). El valor mínimo es 100.0 cm")
+    @DecimalMax(value = "380.0", message = "El alcance con salto no puede superar los 380.0 cm")
     private Double alcanceSaltoCm;
 }

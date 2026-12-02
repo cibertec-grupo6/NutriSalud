@@ -11,6 +11,8 @@ import java.util.List;
 
 public interface IEvaluacionIMCRepository extends JpaRepository<EvaluacionIMC, Long> {
 
+    List<EvaluacionIMC> findAllByOrderByIdDesc();
+
     // Metodo para ver el historial del IMC del trabajador
     List<EvaluacionIMC> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);
 

@@ -2,6 +2,7 @@ package pe.com.nutrisalud.api.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pe.com.nutrisalud.api.exception.ResourceNotFoundException;
 import pe.com.nutrisalud.api.model.dto.request.EvaluacionIMCRequest;
 import pe.com.nutrisalud.api.model.dto.response.EvaluacionIMCResponse;
@@ -20,6 +21,8 @@ import pe.com.nutrisalud.api.util.IMCCalculator;
 import pe.com.nutrisalud.api.util.PdfGeneratorService;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -62,6 +65,42 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
 
         // Retornar la respuesta mapeada
         return mapToResponse(evaluacionGuardada);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EvaluacionIMCResponse> listarTodas() {
+        return evaluacionIMCRepo.findAllByOrderByIdDesc().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EvaluacionIMCResponse obtenerPorId(Long evaluacionId) {
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
+        return mapToResponse(evaluacion);
+    }
+
+    @Override
+    public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest) {
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
+
+        if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden corregir evaluaciones con estado PENDIENTE.");
+        }
+
+        double imc = IMCCalculator.calcularIMC(evaluacionIMCRequest.getPesoKg(), evaluacionIMCRequest.getTallaM());
+        double imcRedondeado = IMCCalculator.redondear(imc);
+
+        evaluacion.setPesoKg(evaluacionIMCRequest.getPesoKg());
+        evaluacion.setTallaM(evaluacionIMCRequest.getTallaM());
+        evaluacion.setImcCalculado(imcRedondeado);
+        evaluacion.setClasificacion(IMCCalculator.determinarClasificacionIMC(imcRedondeado));
+
+        return mapToResponse(evaluacionIMCRepo.save(evaluacion));
     }
 
     @Override

@@ -2,11 +2,11 @@ package pe.com.nutrisalud.api.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import pe.com.nutrisalud.api.model.enums.ClasificacionSalto;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -49,7 +49,13 @@ public class EvaluacionSalto {
     @Column(name = "estado", nullable = false, length = 20)
     private EstadoEvaluacion estado;
 
-    @CreationTimestamp
     @Column(name = "fecha_registro", updatable = false)
-    private LocalDate fechaRegistro;
+    private LocalDateTime fechaRegistro;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.fechaRegistro == null) {
+            this.fechaRegistro = LocalDateTime.now();
+        }
+    }
 }

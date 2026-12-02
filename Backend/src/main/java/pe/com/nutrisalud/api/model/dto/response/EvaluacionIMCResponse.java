@@ -8,6 +8,7 @@ import pe.com.nutrisalud.api.model.enums.ClasificacionIMC;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -22,8 +23,11 @@ public class EvaluacionIMCResponse {
     private Double imcCalculado;
     private ClasificacionIMC clasificacion;
     private LocalDate fechaEvaluacion;
+    private LocalDateTime fechaRegistro;
     private EstadoEvaluacion estado;
     private String tipoEvaluacion;
     private String nombreEvaluador;
     private String cargoEvaluador;
+    private String documentoTrabajador;
+    private String razonSocialEmpresa;
 }
