@@ -13,13 +13,8 @@ export const MEDICO_ROUTES: Routes = [
       { path: 'inicio', component: MedicoInicioComponent },
       {
         path: 'historial',
-        component: ProximamenteComponent,
-        data: {
-          titulo: 'Historial individual',
-          descripcion:
-            'La consulta de evaluaciones y la evolución del trabajador estará disponible pronto.',
-          icono: 'history',
-        },
+        loadChildren: () =>
+          import('../shared/evaluaciones/historial-medico.routes').then((m) => m.HISTORIAL_MEDICO_ROUTES),
       },
       {
         path: 'dashboard',

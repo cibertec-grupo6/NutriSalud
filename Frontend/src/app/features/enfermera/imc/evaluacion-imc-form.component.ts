@@ -40,7 +40,7 @@ import { TrabajadorResponse } from '../../../core/models/trabajador.model';
 import { EvaluacionService } from '../../../core/services/evaluacion.service';
 import { TrabajadorService } from '../../../core/services/trabajador.service';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
-import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.component';
+import { ClasificacionIMCDialogComponent } from '../../shared/evaluaciones/clasificacion-imc-dialog.component';
 
 /** El texto tecleado no es válido si no corresponde a un trabajador seleccionado de la lista. */
 const trabajadorSeleccionadoValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
