@@ -12,5 +12,6 @@ public interface IEvaluacionIMCService {
 
     // 2. Genera PDF, envía correo y cambia el estado a ENVIADO
     EvaluacionIMCResponse enviarEvaluacion(Long evaluacionId, String correoMedico);
-
+    
+    EvaluacionIMCResponse obtenerDetalle(Long evaluacionId);
 }

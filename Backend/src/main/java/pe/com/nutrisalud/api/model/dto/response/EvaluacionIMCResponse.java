@@ -26,4 +26,6 @@ public class EvaluacionIMCResponse {
     private String tipoEvaluacion;
     private String nombreEvaluador;
     private String cargoEvaluador;
+    private String documentoTrabajador;
+    private String razonSocialEmpresa;
 }

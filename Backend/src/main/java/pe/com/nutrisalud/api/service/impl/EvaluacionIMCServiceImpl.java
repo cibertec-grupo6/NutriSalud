@@ -127,6 +127,15 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
                 .tipoEvaluacion("IMC")
                 .nombreEvaluador(evaluacion.getEvaluador().getNombres() + " " + evaluacion.getEvaluador().getApellidos())
                 .cargoEvaluador(evaluacion.getEvaluador().getCargo().getNombre())
+                .documentoTrabajador(evaluacion.getTrabajador().getDocumentoIdentidad())   // NUEVO
+                .razonSocialEmpresa(evaluacion.getTrabajador().getEmpresa().getRazonSocial()) // NUEVO
                 .build();
+    }
+
+    @Override
+    public EvaluacionIMCResponse obtenerDetalle(Long evaluacionId) {
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada con ID: " + evaluacionId));
+        return mapToResponse(evaluacion);
     }
 }
