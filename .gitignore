@@ -1,0 +1,25 @@
+# Spring Tool Suite / Eclipse
+.project
+.classpath
+.factorypath
+.settings/
+.metadata/
+
+# Visual Studio Code
+.vscode/
+
+# Java / Maven
+target/
+*.class
+
+# Angular / Node.js
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Archivos temporales
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

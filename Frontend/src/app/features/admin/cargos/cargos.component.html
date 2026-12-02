@@ -1,0 +1,101 @@
+<section class="space-y-5">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-[#C8102E]">Administración</p>
+      <h1 class="mt-1 text-2xl font-semibold text-[#00365A]">Cargos</h1>
+      <p class="mt-1 text-sm text-slate-500">Define los cargos asignables al personal.</p>
+    </div>
+    <button mat-flat-button type="button" class="ns-primary-button" (click)="abrirNuevo()">
+      <mat-icon>add</mat-icon>
+      Nuevo cargo
+    </button>
+  </header>
+
+  @if (cargando()) {
+    <div
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 shadow-sm"
+    >
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="text-sm text-slate-500">Cargando cargos…</p>
+    </div>
+  } @else if (error()) {
+    <div
+      class="flex flex-col items-center gap-3 rounded-xl border border-red-100 bg-white px-6 py-12 text-center shadow-sm"
+    >
+      <mat-icon class="!h-10 !w-10 !text-[40px] text-[#C8102E]">error_outline</mat-icon>
+      <p class="text-sm font-medium text-slate-700">No se pudo cargar la lista de cargos.</p>
+      <button mat-flat-button type="button" class="ns-primary-button" (click)="cargar()">
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div
+        class="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div>
+          <h2 class="text-sm font-semibold text-[#00365A]">Listado de cargos</h2>
+          <p class="mt-0.5 text-xs text-slate-500">
+            {{ dataSource.filteredData.length }} registro(s)
+          </p>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-full sm:w-72">
+          <mat-label>Buscar cargo</mat-label>
+          <input
+            matInput
+            type="search"
+            [value]="terminoBusqueda()"
+            (input)="onBusqueda($event)"
+            placeholder="Nombre o descripción"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table mat-table matSort [dataSource]="dataSource" class="w-full min-w-[640px]">
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="!px-4 !py-3">Cargo</th>
+            <td mat-cell *matCellDef="let cargo" class="!px-4 !py-3">
+              <div class="flex items-center gap-3">
+                <div
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700"
+                >
+                  <mat-icon class="!h-5 !w-5 !text-[20px]">work</mat-icon>
+                </div>
+                <span class="text-sm font-medium text-slate-800">{{ cargo.nombre }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="descripcion">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="!px-4 !py-3">
+              Descripción
+            </th>
+            <td mat-cell *matCellDef="let cargo" class="!px-4 !py-3 text-sm text-slate-600">
+              {{ cargo.descripcion }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas" class="hover:bg-slate-50"></tr>
+        </table>
+      </div>
+
+      @if (dataSource.filteredData.length === 0) {
+        <div class="flex flex-col items-center gap-2 py-12 text-center">
+          <mat-icon class="!h-10 !w-10 !text-[40px] text-slate-300">search_off</mat-icon>
+          <p class="text-sm font-medium text-slate-600">No se encontraron cargos</p>
+          <p class="text-xs text-slate-400">Prueba con otro término de búsqueda.</p>
+        </div>
+      }
+
+      <mat-paginator
+        [pageSizeOptions]="pageSizeOptions"
+        showFirstLastButtons
+        aria-label="Paginación de cargos"
+      ></mat-paginator>
+    </div>
+  }
+</section>

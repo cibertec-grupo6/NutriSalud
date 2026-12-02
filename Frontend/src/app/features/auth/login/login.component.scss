@@ -1,0 +1,289 @@
+:host {
+  --ns-navy: #0d345e;
+  --ns-navy-dark: #092544;
+  --ns-red: #c8102e;
+  --ns-panel: #e8eff5;
+  --ns-muted: #64748b;
+  --ns-help: #94a3b8;
+
+  display: block;
+  min-height: 100vh;
+}
+
+.login-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.brand-column {
+  position: relative;
+  width: 45%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 56px 64px 40px;
+  border-left: 4px solid var(--ns-red);
+  background: var(--ns-panel);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.logo-card {
+  width: 250px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(13, 52, 94, 0.06);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.brand-center {
+  position: relative;
+  max-width: 430px;
+  margin: 40px 0;
+}
+
+.accent-bar {
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin-bottom: 22px;
+  background: var(--ns-red);
+}
+
+.brand-center h1 {
+  margin: 0 0 18px;
+  color: var(--ns-navy);
+  font-size: 28px;
+  line-height: 1.22;
+  font-weight: 700;
+}
+
+.brand-center p {
+  margin: 0;
+  color: var(--ns-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.decor-circles {
+  position: absolute;
+  right: -70px;
+  bottom: -90px;
+  width: 220px;
+  height: 180px;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(13, 52, 94, 0.06);
+  }
+}
+
+.decor-circles__back {
+  width: 170px;
+  height: 170px;
+  right: 0;
+  bottom: 0;
+}
+
+.decor-circles__front {
+  width: 120px;
+  height: 120px;
+  right: 80px;
+  bottom: 40px;
+}
+
+.brand-footer {
+  margin: 0;
+  color: var(--ns-muted);
+  font-size: 11px;
+}
+
+.form-column {
+  width: 55%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 420px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--ns-red);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+h2 {
+  margin: 0 0 8px;
+  color: var(--ns-navy);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0 0 32px;
+  color: var(--ns-muted);
+  font-size: 14px;
+}
+
+.form-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--ns-red);
+  border-radius: 6px;
+  background: #fff1f3;
+  color: #8f1730;
+  font-size: 13px;
+  line-height: 1.45;
+
+  mat-icon {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ns-navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field-help,
+.field-error {
+  margin: 6px 0 0;
+  font-size: 11px;
+}
+
+.field-help {
+  color: var(--ns-help);
+}
+
+.field-error {
+  color: var(--ns-red);
+}
+
+.submit-button {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.divider {
+  height: 1px;
+  margin: 28px 0 20px;
+  border: 0;
+  background: #e2e8f0;
+}
+
+.demo-note {
+  margin: 0 0 14px;
+  color: var(--ns-help);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.secondary-link {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--ns-navy);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #e2e8f0;
+  }
+}
+
+.copyright {
+  margin: 28px 0 0;
+  color: var(--ns-help);
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .login-shell {
+    flex-direction: column;
+  }
+
+  .brand-column,
+  .form-column {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .brand-column {
+    padding: 32px 28px;
+    border-left: 0;
+    border-top: 4px solid var(--ns-red);
+  }
+
+  .brand-center {
+    margin: 32px 0;
+  }
+
+  .decor-circles {
+    display: none;
+  }
+
+  .form-column {
+    padding: 48px 28px 56px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-card {
+    width: 210px;
+  }
+
+  .brand-center h1 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+}

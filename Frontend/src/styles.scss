@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos globales y ajustes de Angular Material para NutriSalud */
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #0d345e;
+}
+
+/* Inputs del formulario de login */
+.login-form .mat-mdc-form-field {
+  width: 100%;
+  --mdc-outlined-text-field-container-shape: 6px;
+  --mdc-outlined-text-field-outline-color: #cbd5e1;
+  --mdc-outlined-text-field-hover-outline-color: #94a3b8;
+  --mdc-outlined-text-field-focus-outline-color: #0d345e;
+}
+
+.login-form .mat-mdc-form-field .mdc-text-field--outlined {
+  height: 44px;
+  padding: 0 14px;
+}
+
+.login-form .mat-mdc-form-field .mdc-notched-outline__leading,
+.login-form .mat-mdc-form-field .mdc-notched-outline__notch,
+.login-form .mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.login-form .mat-mdc-form-field .mdc-notched-outline__leading {
+  border-left-width: 1px;
+  border-radius: 6px 0 0 6px;
+}
+
+.login-form .mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-right-width: 1px;
+  border-radius: 0 6px 6px 0;
+}
+
+.login-form .mat-mdc-input-element {
+  color: #0d345e;
+  font-size: 14px;
+  caret-color: #0d345e;
+}
+
+.login-form .mat-mdc-input-element::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.login-form .password-toggle {
+  color: #64748b;
+}
+
+/* Botón principal */
+.submit-button.mat-mdc-unelevated-button {
+  --mdc-filled-button-container-color: #0d345e;
+  --mdc-filled-button-label-text-color: #ffffff;
+  background: #0d345e;
+  color: #ffffff;
+}
+
+.submit-button.mat-mdc-unelevated-button:not(:disabled):hover {
+  --mdc-filled-button-container-color: #092544;
+  background: #092544;
+}
+
+.submit-button.mat-mdc-button:disabled {
+  --mdc-filled-button-disabled-container-color: #94a3b8;
+  --mdc-filled-button-disabled-label-text-color: #ffffff;
+  background: #94a3b8;
+  color: #ffffff;
+  opacity: 1;
+}
+
+.submit-button mat-spinner circle {
+  stroke: #ffffff;
+}
+
+.submit-button .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Snackbar de error */
+.ns-error-snackbar {
+  --mdc-snackbar-container-color: #0d345e;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ff8fa3;
+}
+
+/* Botones del panel administrador */
+.ns-primary-button.mat-mdc-unelevated-button {
+  --mdc-filled-button-container-color: #00365a;
+  --mdc-filled-button-label-text-color: #ffffff;
+}
+
+.ns-danger-button.mat-mdc-unelevated-button {
+  --mdc-filled-button-container-color: #c8102e;
+  --mdc-filled-button-label-text-color: #ffffff;
+}
+
+.ns-logout-button .mdc-button__label,
+.ns-icon-button .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ns-logout-button mat-icon,
+.ns-icon-button mat-icon {
+  margin-right: 0;
+}
+
+.ns-success-snackbar {
+  --mdc-snackbar-container-color: #0f766e;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
+}
+
+/* Elimina la línea vertical interior en los campos outline de Material */
+.mdc-notched-outline__notch {
+  border-right: none !important;
+}
+
+/* Diálogos del panel administrador */
+.mat-mdc-dialog-surface {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15) !important;
+}
+
+.cdk-overlay-pane {
+  max-width: 100vw;
+}
+
+.mat-mdc-dialog-content {
+  max-height: 75vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto;
+}
+
+/* Panel del selector de trabajador (autocomplete en evaluaciones) */
+.ns-trabajador-autocomplete.mat-mdc-autocomplete-panel {
+  margin-top: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -8px rgb(15 23 42 / 0.22);
+  overflow: hidden;
+
+  .mat-mdc-option {
+    min-height: 56px;
+    padding: 8px 16px;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover,
+    &.mdc-list-item--active {
+      background: #f4f7fa;
+    }
+
+    .mdc-list-item__primary-text {
+      width: 100%;
+    }
+  }
+}
