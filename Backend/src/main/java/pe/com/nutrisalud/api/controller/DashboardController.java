@@ -1,6 +1,8 @@
 package pe.com.nutrisalud.api.controller;
 
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -8,6 +10,7 @@ import pe.com.nutrisalud.api.model.dto.response.*;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 import pe.com.nutrisalud.api.service.IDashboardService;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -28,9 +31,13 @@ public class DashboardController {
     @GetMapping("/evaluaciones")
     public ResponseEntity<Map<String, Object>> obtenerEvaluacionesFiltradas(
             @RequestParam Long empresaId,
+            @RequestParam(required = false) Long trabajadorId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaDesde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaHasta,
+            @RequestParam(required = false) String tipo,
             @RequestParam(required = false) EstadoEvaluacion estado) {
-
-        return ResponseEntity.ok(dashboardService.obtenerEvaluacionesFiltradas(empresaId, estado));
+        return ResponseEntity.ok(dashboardService.obtenerEvaluacionesFiltradas(
+                empresaId, trabajadorId, fechaDesde, fechaHasta, tipo, estado));
     }
 
     //Resumen general (las tarjetas de arriba del dashboard)

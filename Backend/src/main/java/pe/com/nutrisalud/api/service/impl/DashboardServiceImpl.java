@@ -18,6 +18,7 @@ import pe.com.nutrisalud.api.repository.IEvaluacionSaltoRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.service.IDashboardService;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,18 +56,22 @@ public class DashboardServiceImpl implements IDashboardService {
     }
 
     @Override
-    public Map<String, Object> obtenerEvaluacionesFiltradas(Long empresaId, EstadoEvaluacion estado) {
+    public Map<String, Object> obtenerEvaluacionesFiltradas(Long empresaId, Long trabajadorId,
+            LocalDate fechaDesde, LocalDate fechaHasta, String tipo, EstadoEvaluacion estado) {
+
+        boolean incluirIMC = tipo == null || tipo.equalsIgnoreCase("IMC");
+        boolean incluirSalto = tipo == null || tipo.equalsIgnoreCase("SALTO");
+
+        List<EvaluacionIMC> imcs = incluirIMC
+                ? imcRepository.filtrarPorEmpresaYEstado(empresaId, trabajadorId, fechaDesde, fechaHasta, estado)
+                : List.of();
+        List<EvaluacionSalto> saltos = incluirSalto
+                ? saltoRepository.filtrarPorEmpresaYEstado(empresaId, trabajadorId, fechaDesde, fechaHasta, estado)
+                : List.of();
+
         Map<String, Object> resultado = new HashMap<>();
-
-        // Si no se pasa empresa, retornamos vacío o podrías lanzar excepción.
-        // Para el MVP, asumimos que el médico siempre filtra por empresa.
-        List<EvaluacionIMC> imcs = imcRepository.filtrarPorEmpresaYEstado(empresaId, estado);
-        List<EvaluacionSalto> saltos = saltoRepository.filtrarPorEmpresaYEstado(empresaId, estado);
-
         resultado.put("evaluacionesIMC", imcs.stream().map(this::mapToIMCResponse).collect(Collectors.toList()));
         resultado.put("evaluacionesSalto", saltos.stream().map(this::mapToSaltoResponse).collect(Collectors.toList()));
-        resultado.put("totalPendientes", (estado == null || estado == EstadoEvaluacion.PENDIENTE) ? imcs.size() + saltos.size() : 0);
-
         return resultado;
     }
 

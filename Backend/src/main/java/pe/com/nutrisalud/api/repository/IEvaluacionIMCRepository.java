@@ -7,6 +7,7 @@ import pe.com.nutrisalud.api.model.entity.EvaluacionIMC;
 import pe.com.nutrisalud.api.model.enums.ClasificacionIMC;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IEvaluacionIMCRepository extends JpaRepository<EvaluacionIMC, Long> {
@@ -15,8 +16,15 @@ public interface IEvaluacionIMCRepository extends JpaRepository<EvaluacionIMC, L
     List<EvaluacionIMC> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);
 
     // Filtro para el Dashboard del Médico
-    @Query("SELECT e FROM EvaluacionIMC e WHERE e.trabajador.empresa.id = :empresaId AND (:estado IS NULL OR e.estado = :estado) ORDER BY e.fechaEvaluacion DESC")
-    List<EvaluacionIMC> filtrarPorEmpresaYEstado(@Param("empresaId") Long empresaId, @Param("estado") EstadoEvaluacion estado);
+    @Query("SELECT e FROM EvaluacionIMC e WHERE e.trabajador.empresa.id = :empresaId " +
+    	       "AND (:trabajadorId IS NULL OR e.trabajador.id = :trabajadorId) " +
+    	       "AND (:fechaDesde IS NULL OR e.fechaEvaluacion >= :fechaDesde) " +
+    	       "AND (:fechaHasta IS NULL OR e.fechaEvaluacion <= :fechaHasta) " +
+    	       "AND (:estado IS NULL OR e.estado = :estado) " +
+    	       "ORDER BY e.fechaEvaluacion DESC")
+    	List<EvaluacionIMC> filtrarPorEmpresaYEstado(@Param("empresaId") Long empresaId,
+    	        @Param("trabajadorId") Long trabajadorId, @Param("fechaDesde") LocalDate fechaDesde,
+    	        @Param("fechaHasta") LocalDate fechaHasta, @Param("estado") EstadoEvaluacion estado);
 
     @Query("SELECT AVG(e.imcCalculado) FROM EvaluacionIMC e WHERE e.trabajador.empresa.id = :empresaId")
     Double calcularIMCPromedioPorEmpresa(@Param("empresaId") Long empresaId);

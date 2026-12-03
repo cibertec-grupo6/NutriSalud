@@ -7,16 +7,22 @@ import pe.com.nutrisalud.api.model.entity.EvaluacionSalto;
 import pe.com.nutrisalud.api.model.enums.ClasificacionSalto;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IEvaluacionSaltoRepository extends JpaRepository<EvaluacionSalto, Long> {
     List<EvaluacionSalto> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);
 
     // Filtro para el Dashboard del Médico
-    @Query("SELECT e FROM EvaluacionSalto e WHERE e.trabajador.empresa.id = :empresaId AND (:estado IS NULL OR e.estado = :estado) ORDER BY e.fechaEvaluacion DESC")
-    List<EvaluacionSalto> filtrarPorEmpresaYEstado(@Param("empresaId") Long empresaId, @Param("estado") EstadoEvaluacion estado);
-
-
+    @Query("SELECT e FROM EvaluacionSalto e WHERE e.trabajador.empresa.id = :empresaId " +
+    	       "AND (:trabajadorId IS NULL OR e.trabajador.id = :trabajadorId) " +
+    	       "AND (:fechaDesde IS NULL OR e.fechaEvaluacion >= :fechaDesde) " +
+    	       "AND (:fechaHasta IS NULL OR e.fechaEvaluacion <= :fechaHasta) " +
+    	       "AND (:estado IS NULL OR e.estado = :estado) " +
+    	       "ORDER BY e.fechaEvaluacion DESC")
+    	List<EvaluacionSalto> filtrarPorEmpresaYEstado(@Param("empresaId") Long empresaId,
+    	        @Param("trabajadorId") Long trabajadorId, @Param("fechaDesde") LocalDate fechaDesde,
+    	        @Param("fechaHasta") LocalDate fechaHasta, @Param("estado") EstadoEvaluacion estado);
 
     //Consultas Estadísticas
     @Query("SELECT AVG(e.alturaSaltoCm) FROM EvaluacionSalto e WHERE e.trabajador.empresa.id = :empresaId")
