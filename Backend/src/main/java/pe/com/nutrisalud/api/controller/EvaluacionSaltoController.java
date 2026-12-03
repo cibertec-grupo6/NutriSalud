@@ -11,6 +11,8 @@ import pe.com.nutrisalud.api.model.dto.request.EvaluacionSaltoRequest;
 import pe.com.nutrisalud.api.model.dto.response.EvaluacionSaltoResponse;
 import pe.com.nutrisalud.api.service.IEvaluacionSaltoService;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/evaluaciones/salto")
@@ -18,12 +20,31 @@ public class EvaluacionSaltoController {
 
     private final IEvaluacionSaltoService evaluacionSaltoService;
 
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<List<EvaluacionSaltoResponse>> listarEvaluaciones() {
+        return ResponseEntity.ok(evaluacionSaltoService.listarTodas());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<EvaluacionSaltoResponse> obtenerEvaluacion(@PathVariable Long id) {
+        return ResponseEntity.ok(evaluacionSaltoService.obtenerPorId(id));
+    }
+
     @PostMapping
     @PreAuthorize("hasRole('ENFERMERA')")
     public ResponseEntity<EvaluacionSaltoResponse> registrarEvaluacion(@Valid @RequestBody EvaluacionSaltoRequest request) {
         String correoEvaluador = SecurityContextHolder.getContext().getAuthentication().getName();
         EvaluacionSaltoResponse respuesta = evaluacionSaltoService.registrarYCalcularSalto(request, correoEvaluador);
         return new ResponseEntity<>(respuesta, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ENFERMERA')")
+    public ResponseEntity<EvaluacionSaltoResponse> actualizarEvaluacion(@PathVariable Long id,
+                                                                        @Valid @RequestBody EvaluacionSaltoRequest request) {
+        return ResponseEntity.ok(evaluacionSaltoService.actualizarSalto(id, request));
     }
 
     @PutMapping("/{id}/aprobar")
@@ -40,23 +61,4 @@ public class EvaluacionSaltoController {
         String correoMedico = SecurityContextHolder.getContext().getAuthentication().getName();
         return ResponseEntity.ok(evaluacionSaltoService.enviarEvaluacion(id, correoMedico));
     }
-    
-    
-    
-    
-    
-    @GetMapping("/{id}")
-    @PreAuthorize("hasRole('MEDICO')")
-    public ResponseEntity<EvaluacionSaltoResponse> consultarEvaluacion(
-            @PathVariable Long id,
-            @RequestParam Long trabajadorId) {
-
-        return ResponseEntity.ok(
-                evaluacionSaltoService.consultarEvaluacion(
-                        id, trabajadorId));
-    }
-    
-    
-    
-    
 }

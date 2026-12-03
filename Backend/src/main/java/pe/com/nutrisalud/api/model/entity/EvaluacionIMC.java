@@ -2,11 +2,11 @@ package pe.com.nutrisalud.api.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 import pe.com.nutrisalud.api.model.enums.ClasificacionIMC;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -46,9 +46,15 @@ public class EvaluacionIMC {
     @JoinColumn(name = "evaluador_id")
     private Usuario evaluador; // Usuario que hizo la medicion
 
-    @CreationTimestamp
-    @Column(name = "fecha_registro")
-    private LocalDate fechaRegistro;
+    @Column(name = "fecha_registro", updatable = false)
+    private LocalDateTime fechaRegistro;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.fechaRegistro == null) {
+            this.fechaRegistro = LocalDateTime.now();
+        }
+    }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 20)

@@ -22,6 +22,8 @@ import pe.com.nutrisalud.api.util.SaltoVerticalCalculator;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -60,6 +62,45 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 .evaluador(evaluador)
                 .estado(EstadoEvaluacion.PENDIENTE)
                 .build();
+
+        return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EvaluacionSaltoResponse> listarTodas() {
+        return evaluacionSaltoRepository.findAllByOrderByIdDesc().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EvaluacionSaltoResponse obtenerPorId(Long evaluacionId) {
+        EvaluacionSalto evaluacion = evaluacionSaltoRepository.findById(evaluacionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
+        return mapToResponse(evaluacion);
+    }
+
+    @Override
+    public EvaluacionSaltoResponse actualizarSalto(Long evaluacionId, EvaluacionSaltoRequest request) {
+        EvaluacionSalto evaluacion = evaluacionSaltoRepository.findById(evaluacionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
+
+        if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden corregir evaluaciones con estado PENDIENTE.");
+        }
+        if (request.getAlcanceSaltoCm() < request.getAlcanceReposoCm()) {
+            throw new IllegalArgumentException("El alcance con salto no puede ser menor que el alcance en reposo.");
+        }
+
+        double alturaSalto = SaltoVerticalCalculator.calcularAlturaSalto(request.getAlcanceSaltoCm(), request.getAlcanceReposoCm());
+        double alturaRedondeada = SaltoVerticalCalculator.redondear(alturaSalto);
+
+        evaluacion.setAlcanceReposoCm(request.getAlcanceReposoCm());
+        evaluacion.setAlcanceSaltoCm(request.getAlcanceSaltoCm());
+        evaluacion.setAlturaSaltoCm(alturaRedondeada);
+        evaluacion.setClasificacionRendimiento(SaltoVerticalCalculator.determinarClasificacion(alturaRedondeada));
 
         return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
     }

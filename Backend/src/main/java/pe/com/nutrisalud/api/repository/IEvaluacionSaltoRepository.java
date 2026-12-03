@@ -10,6 +10,8 @@ import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 import java.util.List;
 
 public interface IEvaluacionSaltoRepository extends JpaRepository<EvaluacionSalto, Long> {
+    List<EvaluacionSalto> findAllByOrderByIdDesc();
+
     List<EvaluacionSalto> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);
 
     // Filtro para el Dashboard del Médico

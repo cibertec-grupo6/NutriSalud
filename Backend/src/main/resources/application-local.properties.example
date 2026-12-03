@@ -1,0 +1,10 @@
+# Base de datos local
+spring.datasource.username=root
+spring.datasource.password=TU_PASSWORD_MYSQL
+
+# Secreto JWT
+app.jwt.secret=PEGA_AQUI_EL_RESULTADO_GENERADO
+
+# Credenciales de Mailtrap (sandbox.smtp.mailtrap.io)
+spring.mail.username=TU_USUARIO_MAILTRAP
+spring.mail.password=TU_PASSWORD_MAILTRAP

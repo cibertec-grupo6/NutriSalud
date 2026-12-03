@@ -13,6 +13,8 @@ import pe.com.nutrisalud.api.model.dto.response.EvaluacionIMCResponse;
 import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/evaluaciones/imc")
@@ -20,16 +22,25 @@ public class EvaluacionIMCController {
 
     private final IEvaluacionIMCService evaluacionIMCService;
 
-    @PostMapping
-    @PreAuthorize("hasAnyRole('ENFERMERA')")
-    public ResponseEntity<EvaluacionIMCResponse> registrarEvaluacion(@Valid @RequestBody EvaluacionIMCRequest evaluacionIMCRequest){
-
-        String correoEvaluador = SecurityContextHolder.getContext().getAuthentication().getName();
-        EvaluacionIMCResponse respuesta = evaluacionIMCService.registrarYCalcularIMC(evaluacionIMCRequest, correoEvaluador);
-
-        return new ResponseEntity<>(respuesta, HttpStatus.CREATED);
-
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<List<EvaluacionIMCResponse>> listarEvaluaciones() {
+        return ResponseEntity.ok(evaluacionIMCService.listarTodas());
     }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    public ResponseEntity<EvaluacionIMCResponse> obtenerEvaluacion(@PathVariable Long id) {
+        return ResponseEntity.ok(evaluacionIMCService.obtenerPorId(id));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ENFERMERA')")
+    public ResponseEntity<EvaluacionIMCResponse> actualizarEvaluacion(@PathVariable Long id,
+                                                                      @Valid @RequestBody EvaluacionIMCRequest evaluacionIMCRequest) {
+        return ResponseEntity.ok(evaluacionIMCService.actualizarIMC(id, evaluacionIMCRequest));
+    }
+
 
     @PutMapping("/{id}/aprobar")
     @PreAuthorize("hasRole('MEDICO')") // <-- SOLO EL MÉDICO PUEDE USAR ESTO

@@ -8,6 +8,7 @@ import pe.com.nutrisalud.api.model.enums.ClasificacionSalto;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -22,11 +23,13 @@ public class EvaluacionSaltoResponse {
     private Double alturaSaltoCm;
     private ClasificacionSalto clasificacionRendimiento;
     private LocalDate fechaEvaluacion;
+    private LocalDateTime fechaRegistro;
     private EstadoEvaluacion estado;
     private String tipoEvaluacion; 
     private String nombreEvaluador;
     private String cargoEvaluador;
-
+    private String documentoTrabajador;
+    private String razonSocialEmpresa;
     public String getProtocolo() {
         return "Test de Sargent";
     }
