@@ -3,6 +3,8 @@ import { PerfilComponent } from '../admin/perfil/perfil.component';
 import { ProximamenteComponent } from '../enfermera/proximamente/proximamente.component';
 import { MedicoInicioComponent } from './inicio/medico-inicio.component';
 import { MedicoLayoutComponent } from './layout/medico-layout.component';
+import { MedicoDashboardComponent } from './dashboard/medico-dashboard.component';
+import { EvaluacionIMCDetalleComponent } from '../shared/evaluaciones/evaluacion-imc-detalle.component';
 
 export const MEDICO_ROUTES: Routes = [
   {
@@ -18,13 +20,10 @@ export const MEDICO_ROUTES: Routes = [
       },
       {
         path: 'dashboard',
-        component: ProximamenteComponent,
-        data: {
-          titulo: 'Dashboard médico',
-          descripcion:
-            'El análisis de resultados individuales y por empresa estará disponible pronto.',
-          icono: 'monitoring',
-        },
+        children: [
+          { path: '', component: MedicoDashboardComponent },
+          { path: 'imc/:id', component: EvaluacionIMCDetalleComponent, data: { permitirEdicion: false } },
+        ],
       },
       {
         path: 'notificaciones',
