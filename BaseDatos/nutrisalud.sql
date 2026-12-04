@@ -84,4 +84,29 @@ CREATE TABLE IF NOT EXISTS evaluacion_salto (
 );
 
 
+-- H13: aprobacion medica y seguimiento de notificaciones.
+ALTER TABLE evaluacion_imc
+    ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    ADD COLUMN aprobador_id BIGINT,
+    ADD COLUMN fecha_aprobacion DATETIME(6),
+    ADD CONSTRAINT fk_imc_aprobador FOREIGN KEY (aprobador_id) REFERENCES usuario(id);
+
+ALTER TABLE evaluacion_salto
+    ADD COLUMN aprobador_id BIGINT,
+    ADD COLUMN fecha_aprobacion DATETIME(6),
+    ADD CONSTRAINT fk_salto_aprobador FOREIGN KEY (aprobador_id) REFERENCES usuario(id);
+
+CREATE TABLE notificacion_resultado (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    tipo_evaluacion VARCHAR(255) NOT NULL,
+    evaluacion_id BIGINT NOT NULL,
+    destinatario VARCHAR(255) NOT NULL,
+    fecha_intento DATETIME(6) NOT NULL,
+    estado VARCHAR(255) NOT NULL,
+    error VARCHAR(255),
+    solicitante_id BIGINT NOT NULL,
+    INDEX idx_notificacion_evaluacion (tipo_evaluacion, evaluacion_id),
+    FOREIGN KEY (solicitante_id) REFERENCES usuario(id)
+);
+
 select * from evaluacion_salto;

@@ -15,7 +15,6 @@ import pe.com.nutrisalud.api.model.enums.Rol;
 import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
-import pe.com.nutrisalud.api.service.EmailService;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 import pe.com.nutrisalud.api.util.IMCCalculator;
 import pe.com.nutrisalud.api.util.PdfGeneratorService;
@@ -32,7 +31,7 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     private final ITrabajadorRepository trabajadorRepo;
     private final IUsuarioRepository usuarioRepo;
     private final PdfGeneratorService pdfGeneratorService;
-    private final EmailService emailService;
+    private final pe.com.nutrisalud.api.service.NotificacionResultadoService notificacionResultadoService;
 
     @Override
     public EvaluacionIMCResponse registrarYCalcularIMC(EvaluacionIMCRequest evaluacionIMCRequest, String correoEvaluador) {
@@ -84,8 +83,9 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     }
 
     @Override
+    @Transactional
     public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
 
         if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
@@ -104,36 +104,42 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     }
 
     @Override
+    @Transactional
     public EvaluacionIMCResponse aprobarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada con ID: " + evaluacionId));
 
         Usuario medico = usuarioRepo.findByCorreo(correoMedico)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (medico.getRol() != Rol.MEDICO) {
+        if (medico.getRol() != Rol.MEDICO || !Boolean.TRUE.equals(medico.getActivo())) {
             throw new IllegalStateException("Solo un usuario con rol MÉDICO puede aprobar evaluaciones.");
         }
 
+        if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden aprobar evaluaciones pendientes.");
+        }
+        evaluacion.setAprobador(medico);
+        evaluacion.setFechaAprobacion(java.time.LocalDateTime.now());
         evaluacion.setEstado(EstadoEvaluacion.APROBADO);
         return mapToResponse(evaluacionIMCRepo.save(evaluacion));
     }
 
     @Override
+    @Transactional
     public EvaluacionIMCResponse enviarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada con ID: " + evaluacionId));
 
         Usuario medico = usuarioRepo.findByCorreo(correoMedico)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (medico.getRol() != Rol.MEDICO) {
+        if (medico.getRol() != Rol.MEDICO || !Boolean.TRUE.equals(medico.getActivo())) {
             throw new IllegalStateException("Solo un usuario con rol MÉDICO puede enviar evaluaciones.");
         }
         if (evaluacion.getEstado() != EstadoEvaluacion.APROBADO) {
             throw new IllegalStateException("La evaluación debe estar APROBADA antes de poder enviarla.");
         }
-        byte[] pdfBytes = pdfGeneratorService.generarPdfIMC(evaluacion);
         String nombreArchivo = "Resultado_IMC_" + evaluacion.getTrabajador().getDocumentoIdentidad() + ".pdf";
 
         // 2. Enviar el correo al trabajador
@@ -142,12 +148,13 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
                 "<p>Adjunto encontrará el resultado de su evaluación de IMC realizada el " + evaluacion.getFechaEvaluacion() + ".</p>" +
                 "<p>Atentamente,<br><b>Departamento de Salud Ocupacional - NutriSalud</b></p>";
 
-        emailService.enviarCorreoConPDF(evaluacion.getTrabajador().getCorreo(), asunto, cuerpo, nombreArchivo, pdfBytes);
+        EvaluacionIMCResponse respuesta = mapToResponse(evaluacion);
+        notificacionResultadoService.enviar("IMC", evaluacionId, evaluacion.getTrabajador(), medico,
+                asunto, cuerpo, nombreArchivo, () -> pdfGeneratorService.generarPdfIMC(evaluacion));
 
-        // 3. Cambiar estado a ENVIADO
-        evaluacion.setEstado(EstadoEvaluacion.ENVIADO);
+        // El estado clinico aprobado se conserva; el resultado del correo se guarda por intento.
 
-        return mapToResponse(evaluacionIMCRepo.save(evaluacion));
+        return respuesta;
     }
 
 

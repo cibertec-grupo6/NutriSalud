@@ -31,7 +31,7 @@ public class EvaluacionIMCController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
     public ResponseEntity<EvaluacionIMCResponse> obtenerEvaluacion(@PathVariable Long id) {
-        return ResponseEntity.ok(evaluacionIMCService.obtenerPorId(id));
+        return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));
     }
 
     @PutMapping("/{id}")
@@ -59,9 +59,4 @@ public class EvaluacionIMCController {
         return ResponseEntity.ok(evaluacionIMCService.enviarEvaluacion(id, correoMedico));
     }
     
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MEDICO','ENFERMERA')")
-    public ResponseEntity<EvaluacionIMCResponse> obtenerDetalle(@PathVariable Long id) {
-        return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));
-    }
 }
