@@ -27,13 +27,7 @@ export const MEDICO_ROUTES: Routes = [
       },
       {
         path: 'notificaciones',
-        component: ProximamenteComponent,
-        data: {
-          titulo: 'Comunicación de resultados',
-          descripcion:
-            'La revisión y autorización de la comunicación de resultados estará disponible pronto.',
-          icono: 'campaign',
-        },
+        loadComponent: () => import('./notificaciones/notificaciones.component').then((m) => m.NotificacionesComponent),
       },
       {
         path: 'protocolos-salto',

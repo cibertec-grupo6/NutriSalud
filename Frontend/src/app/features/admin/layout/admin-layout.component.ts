@@ -184,6 +184,7 @@ export class AdminLayoutComponent {
       breadcrumb: 'Trabajadores',
       icon: 'badge',
     },
+    { path: '/admin/notificaciones', label: 'Notificaciones', breadcrumb: 'Supervisión de notificaciones', icon: 'history' },
     { path: '/admin/perfil', label: 'Mi perfil', breadcrumb: 'Mi perfil', icon: 'account_circle' },
   ];
 

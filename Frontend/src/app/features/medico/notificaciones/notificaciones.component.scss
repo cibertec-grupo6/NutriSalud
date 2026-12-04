@@ -1,0 +1,19 @@
+.estado {
+  display: inline-block;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fallido {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.enviado {
+  background: #f0fdf4;
+  color: #166534;
+}
