@@ -22,7 +22,7 @@ export const MEDICO_ROUTES: Routes = [
         path: 'dashboard',
         children: [
           { path: '', component: MedicoDashboardComponent },
-          { path: 'imc/:id', component: EvaluacionIMCDetalleComponent, data: { permitirEdicion: false } },
+          { path: 'imc/:id', component: EvaluacionIMCDetalleComponent, data: { permitirEdicion: false, volverUrl: '/medico/dashboard' } },
         ],
       },
       {
