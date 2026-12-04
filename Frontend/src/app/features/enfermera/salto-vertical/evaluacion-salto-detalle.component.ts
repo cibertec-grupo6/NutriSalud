@@ -46,28 +46,40 @@ import { ClasificacionSaltoDialogComponent } from './clasificacion-salto-dialog.
           </p>
         </header>
 
-        <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
-            <h2 class="!text-base !font-semibold !leading-6 text-[#00365A]">Mediciones registradas</h2>
-            <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="rounded-lg bg-[#F4F7FA] p-3">
-                <dt class="text-xs font-medium text-slate-500">Fecha de evaluación</dt>
-                <dd class="mt-1 text-sm font-semibold text-slate-800">
-                  {{ formatearFechaEvaluacion(evaluacion.fechaEvaluacion) }}
-                </dd>
-              </div>
-              <div class="rounded-lg bg-[#F4F7FA] p-3">
-                <dt class="text-xs font-medium text-slate-500">Alcance en reposo (cm)</dt>
-                <dd class="mt-1 text-sm font-semibold text-slate-800">
-                  {{ evaluacion.alcanceReposoCm | number: '1.1-1' }}
-                </dd>
-              </div>
-              <div class="rounded-lg bg-[#F4F7FA] p-3">
-                <dt class="text-xs font-medium text-slate-500">Alcance en salto (cm)</dt>
-                <dd class="mt-1 text-sm font-semibold text-slate-800">
-                  {{ evaluacion.alcanceSaltoCm | number: '1.1-1' }}
-                </dd>
-              </div>
+		<div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+		<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+		  <h2 class="!text-base !font-semibold !leading-6 text-[#00365A]">Mediciones registradas</h2>
+
+		  <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+		    <div class="rounded-lg bg-[#F4F7FA] p-3">
+		      <dt class="text-xs font-medium text-slate-500">Fecha de evaluación</dt>
+		      <dd class="mt-1 text-sm font-semibold text-slate-800">
+		        {{ formatearFechaEvaluacion(evaluacion.fechaEvaluacion) }}
+		      </dd>
+		    </div>
+
+		    <!-- HU13: Protocolo utilizado en la prueba de salto. -->
+		    <div class="rounded-lg bg-[#F4F7FA] p-3">
+		      <dt class="text-xs font-medium text-slate-500">Protocolo utilizado</dt>
+		      <dd class="mt-1 text-sm font-semibold text-slate-800">
+		        {{ evaluacion.protocolo }}
+		      </dd>
+		    </div>
+
+		    <div class="rounded-lg bg-[#F4F7FA] p-3">
+		      <dt class="text-xs font-medium text-slate-500">Alcance en reposo (cm)</dt>
+		      <dd class="mt-1 text-sm font-semibold text-slate-800">
+		        {{ evaluacion.alcanceReposoCm | number: '1.1-1' }}
+		      </dd>
+		    </div>
+
+		    <div class="rounded-lg bg-[#F4F7FA] p-3">
+		      <dt class="text-xs font-medium text-slate-500">Alcance en salto (cm)</dt>
+		      <dd class="mt-1 text-sm font-semibold text-slate-800">
+		        {{ evaluacion.alcanceSaltoCm | number: '1.1-1' }}
+		      </dd>
+		    </div>
               <div class="rounded-lg bg-[#F4F7FA] p-3">
                 <dt class="text-xs font-medium text-slate-500">Evaluador</dt>
                 <dd class="mt-1 text-sm font-semibold text-slate-800">
@@ -92,57 +104,71 @@ import { ClasificacionSaltoDialogComponent } from './clasificacion-salto-dialog.
                 </dd>
               </div>
             </dl>
+			<div class="mt-5 flex flex-wrap gap-3">
+			  @if (permitirEdicion && evaluacion.estado === 'PENDIENTE') {
+			    <button mat-flat-button type="button" class="ns-primary-button" [routerLink]="['editar']">
+			      <mat-icon class="!text-[18px]">edit</mat-icon>
+			      Corregir medición
+			    </button>
+			  }
+			  <button mat-stroked-button type="button" [routerLink]="volverUrl">
+			    Volver al listado
+			  </button>
+			</div>
+			</div>
 
-            <div class="mt-5 flex flex-wrap gap-3">
-              @if (evaluacion.estado === 'PENDIENTE') {
-                <button mat-flat-button type="button" class="ns-primary-button" [routerLink]="['editar']">
-                  <mat-icon class="!text-[18px]">edit</mat-icon>
-                  Corregir medición
-                </button>
-              }
-              <button mat-stroked-button type="button" routerLink="/enfermera/salto-vertical">
-                Volver al listado
-              </button>
-            </div>
-          </div>
-
-          <aside class="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="!text-base !font-semibold !leading-6 text-[#00365A]">Resultado</h2>
-            <p class="mt-4 text-4xl font-bold text-[#00365A]">
-              {{ evaluacion.alturaSaltoCm | number: '1.1-1' }} cm
-            </p>
-            <span
-              class="mt-3 inline-flex rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset"
-              [class]="claseClasificacionSalto(evaluacion.clasificacionRendimiento)"
-            >
-              {{ etiquetaClasificacionSalto(evaluacion.clasificacionRendimiento) }}
-            </span>
-            <p class="mt-4 text-sm font-medium text-slate-700">
-              Altura de salto = alcance en salto − alcance en reposo
-            </p>
-            <button mat-stroked-button type="button" class="mt-4" (click)="abrirTabla()">
-              <mat-icon class="!text-[18px]">table_chart</mat-icon>
-              Ver tabla de referencia
-            </button>
-          </aside>
-        </div>
-        } @else {
-          <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-[#C8102E]">
-            No se encontró la evaluación solicitada.
-            <button mat-button type="button" routerLink="/enfermera/salto-vertical">Volver al listado</button>
-          </div>
-        }
-      }
-    </section>
-  `,
-})
+			<aside class="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+			  <h2 class="!text-base !font-semibold !leading-6 text-[#00365A]">Resultado</h2>
+			  <p class="mt-4 text-4xl font-bold text-[#00365A]">
+			    {{ evaluacion.alturaSaltoCm | number: '1.1-1' }} cm
+			  </p>
+			  <span
+			    class="mt-3 inline-flex rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset"
+			    [class]="claseClasificacionSalto(evaluacion.clasificacionRendimiento)"
+			  >
+			    {{ etiquetaClasificacionSalto(evaluacion.clasificacionRendimiento) }}
+			  </span>
+			  <p class="mt-4 text-sm font-medium text-slate-700">
+			    Altura de salto = alcance en salto − alcance en reposo
+			  </p>
+			  <button mat-stroked-button type="button" class="mt-4" (click)="abrirTabla()">
+			    <mat-icon class="!text-[18px]">table_chart</mat-icon>
+			    Ver tabla de referencia
+			  </button>
+			</aside>
+			</div>
+			} @else {
+			  <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-[#C8102E]">
+			    No se encontró la evaluación solicitada.
+			    <button mat-button type="button" [routerLink]="volverUrl">Volver al listado</button>
+			  </div>
+			}
+			}
+			</section>
+			`,
+			})
 export class EvaluacionSaltoDetalleComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   private readonly route = inject(ActivatedRoute);
+  
+  
+  
   private readonly evaluacionService = inject(EvaluacionService);
 
+  // Determina si la pantalla permite corregir mediciones.
+  readonly permitirEdicion =
+    this.route.snapshot.data['permitirEdicion'] !== false;
+
+  // Define la ruta de regreso según el perfil.
+  readonly volverUrl =
+    this.route.snapshot.data['volverUrl'] ??
+    '/enfermera/salto-vertical';
+
+  
+  
+  
   readonly evaluacion = signal<EvaluacionSaltoResponse | null>(null);
   readonly cargando = signal(true);
 
@@ -153,10 +179,29 @@ export class EvaluacionSaltoDetalleComponent {
   protected readonly claseEstadoEvaluacion = claseEstadoEvaluacion;
   protected readonly codigoEvaluacion = codigoEvaluacion;
 
+  
+  
+  
+  
+  
+  
+  
   constructor() {
+    // Obtiene el identificador de la evaluación.
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.evaluacionService
-      .obtenerSalto(id)
+
+    // Obtiene el identificador del trabajador.
+    const trabajadorId = Number(
+      this.route.snapshot.paramMap.get('trabajadorId')
+    );
+
+    // Enfermería conserva su consulta original.
+    // El médico utiliza la consulta de la HU13.
+    const consulta$ = this.permitirEdicion
+      ? this.evaluacionService.obtenerSalto(id)
+      : this.evaluacionService.consultarSalto(id, trabajadorId);
+
+    consulta$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.cargando.set(false)),
@@ -174,4 +219,5 @@ export class EvaluacionSaltoDetalleComponent {
       autoFocus: false,
     });
   }
-}
+
+  }

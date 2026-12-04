@@ -15,6 +15,7 @@ import {
   EvaluacionIMCResponse,
   EvaluacionSaltoResponse,
   etiquetaClasificacionIMC,
+  etiquetaClasificacionSalto,
   formatearFechaEvaluacion,
 } from '../../../core/models/evaluacion.model';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
@@ -74,13 +75,43 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
         </div>
       } @else {
         <div class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          @for (e of imcs(); track e.id) {
-            <a [routerLink]="['imc', e.id]" class="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm hover:bg-slate-50">
-              <span>{{ e.nombreTrabajador }} — IMC {{ e.imcCalculado | number: '1.2-2' }} ({{ etiquetaClasificacionIMC(e.clasificacion) }})</span>
-              <span class="text-slate-400">{{ formatearFechaEvaluacion(e.fechaEvaluacion) }}</span>
-            </a>
-          }
-        </div>
+		
+		
+
+
+		  @for (e of imcs(); track e.id) {
+		    <a [routerLink]="['imc', e.id]"
+		       class="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm hover:bg-slate-50">
+		      <span>{{ e.nombreTrabajador }} — IMC {{ e.imcCalculado | number: '1.2-2' }} ({{ etiquetaClasificacionIMC(e.clasificacion) }})</span>
+		      <span class="text-slate-400">{{ formatearFechaEvaluacion(e.fechaEvaluacion) }}</span>
+		    </a>
+		  }
+
+		  <!-- HU13: Muestra las evaluaciones de salto vertical. -->
+		  @for (e of saltos(); track e.id) {
+		    <a [routerLink]="['salto', e.trabajadorId, e.id]"
+		       class="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm hover:bg-slate-50">
+
+		      <span>
+		        {{ e.nombreTrabajador }} · Salto vertical
+		        {{ e.alturaSaltoCm | number: '1.1-1' }} cm
+		        ({{ etiquetaClasificacionSalto(e.clasificacionRendimiento) }})
+		      </span>
+
+		      <span class="text-slate-400">
+		        {{ formatearFechaEvaluacion(e.fechaEvaluacion) }}
+		        <mat-icon class="!text-[18px] align-middle">
+		          visibility
+		        </mat-icon>
+		      </span>
+
+		    </a>
+		  }
+
+		</div>
+			
+			
+		
       }
     </section>
   `,
@@ -106,6 +137,7 @@ export class MedicoDashboardComponent {
   readonly saltos = signal<EvaluacionSaltoResponse[]>([]);
 
   readonly etiquetaClasificacionIMC = etiquetaClasificacionIMC;
+  readonly etiquetaClasificacionSalto = etiquetaClasificacionSalto;
   readonly formatearFechaEvaluacion = formatearFechaEvaluacion;
 
   constructor() {

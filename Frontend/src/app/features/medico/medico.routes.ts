@@ -5,6 +5,8 @@ import { MedicoInicioComponent } from './inicio/medico-inicio.component';
 import { MedicoLayoutComponent } from './layout/medico-layout.component';
 import { MedicoDashboardComponent } from './dashboard/medico-dashboard.component';
 import { EvaluacionIMCDetalleComponent } from '../shared/evaluaciones/evaluacion-imc-detalle.component';
+import { EvaluacionSaltoDetalleComponent } from '../enfermera/salto-vertical/evaluacion-salto-detalle.component';
+
 
 export const MEDICO_ROUTES: Routes = [
   {
@@ -18,13 +20,43 @@ export const MEDICO_ROUTES: Routes = [
         loadChildren: () =>
           import('../shared/evaluaciones/historial-medico.routes').then((m) => m.HISTORIAL_MEDICO_ROUTES),
       },
-      {
-        path: 'dashboard',
-        children: [
-          { path: '', component: MedicoDashboardComponent },
-          { path: 'imc/:id', component: EvaluacionIMCDetalleComponent, data: { permitirEdicion: false, volverUrl: '/medico/dashboard' } },
-        ],
-      },
+	  
+
+	  
+	  
+	  {
+	    path: 'dashboard',
+	    children: [
+	      { path: '', component: MedicoDashboardComponent },
+
+	      {
+	        path: 'imc/:id',
+	        component: EvaluacionIMCDetalleComponent,
+	        data: {
+	          permitirEdicion: false,
+	          volverUrl: '/medico/dashboard'
+	        }
+	      },
+
+	      // HU13: Consulta del detalle de salto vertical.
+	      {
+	        path: 'salto/:trabajadorId/:id',
+	        component: EvaluacionSaltoDetalleComponent,
+	        data: {
+	          permitirEdicion: false,
+	          volverUrl: '/medico/dashboard'
+	        }
+	      },
+	    ],
+	  },
+	  
+	  
+	  
+	  
+	  
+	  
+	  
+	  
       {
         path: 'notificaciones',
         component: ProximamenteComponent,

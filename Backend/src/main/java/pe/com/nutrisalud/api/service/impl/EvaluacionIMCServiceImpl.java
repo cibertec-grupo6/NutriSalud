@@ -18,6 +18,16 @@ import pe.com.nutrisalud.api.repository.IUsuarioRepository;
 import pe.com.nutrisalud.api.service.EmailService;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 import pe.com.nutrisalud.api.util.IMCCalculator;
+import pe.com.nutrisalud.api.service.EnvioResultadoIMCService;
+import pe.com.nutrisalud.api.model.enums.EstadoEnvioCorreo;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.mail.MailPreparationException;
+import org.springframework.mail.MailParseException;
+import org.springframework.mail.MailSendException;
+import org.springframework.web.util.HtmlUtils;
 import pe.com.nutrisalud.api.util.PdfGeneratorService;
 
 import java.time.LocalDate;
@@ -33,7 +43,8 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     private final IUsuarioRepository usuarioRepo;
     private final PdfGeneratorService pdfGeneratorService;
     private final EmailService emailService;
-
+    private final EnvioResultadoIMCService envioResultadoIMCService;
+    private final PlatformTransactionManager transactionManager;
     @Override
     public EvaluacionIMCResponse registrarYCalcularIMC(EvaluacionIMCRequest evaluacionIMCRequest, String correoEvaluador) {
         // Validar si el trabjador existe
@@ -84,8 +95,9 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     }
 
     @Override
+    @Transactional
     public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarPorIdConBloqueo(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
 
         if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
@@ -104,8 +116,9 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     }
 
     @Override
+    @Transactional
     public EvaluacionIMCResponse aprobarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+        EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarPorIdConBloqueo(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada con ID: " + evaluacionId));
 
         Usuario medico = usuarioRepo.findByCorreo(correoMedico)
@@ -115,41 +128,162 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
             throw new IllegalStateException("Solo un usuario con rol MÉDICO puede aprobar evaluaciones.");
         }
 
+        if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden aprobar evaluaciones pendientes.");
+        }
+
         evaluacion.setEstado(EstadoEvaluacion.APROBADO);
+
         return mapToResponse(evaluacionIMCRepo.save(evaluacion));
     }
 
     @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public EvaluacionIMCResponse enviarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evaluación no encontrada con ID: " + evaluacionId));
 
-        Usuario medico = usuarioRepo.findByCorreo(correoMedico)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        // 1. Registrar y reservar el intento.
+        EnvioResultadoIMCService.ReservaEnvio reserva =
+                envioResultadoIMCService.iniciarIntento(evaluacionId, correoMedico);
 
-        if (medico.getRol() != Rol.MEDICO) {
-            throw new IllegalStateException("Solo un usuario con rol MÉDICO puede enviar evaluaciones.");
+        DatosEnvioIMC datos;
+
+        // 2. Preparar el documento y el correo.
+        try {
+            TransactionTemplate transaccion = new TransactionTemplate(transactionManager);
+            transaccion.setReadOnly(true);
+
+            datos = transaccion.execute(status -> {
+
+                EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Evaluación IMC no encontrada"));
+
+                String correoActual = evaluacion.getTrabajador().getCorreo();
+
+                if (correoActual == null
+                        || !reserva.destinatario().equals(correoActual.trim())) {
+
+                    throw new IllegalStateException(
+                            "El correo del trabajador ha cambiado.");
+                }
+
+                byte[] pdfBytes = pdfGeneratorService.generarPdfIMC(evaluacion);
+
+                String nombreArchivo = "Resultado_IMC_"
+                        + evaluacion.getTrabajador().getDocumentoIdentidad()
+                        + ".pdf";
+
+                String nombre = HtmlUtils.htmlEscape(
+                        evaluacion.getTrabajador().getNombres());
+
+                String asunto = "Resultado de su Evaluación Médica Ocupacional - NutriSalud";
+
+                String cuerpo = "<h3>Estimado/a " + nombre + ",</h3>"
+                        + "<p>Adjunto encontrará el resultado de su evaluación de IMC realizada el "
+                        + evaluacion.getFechaEvaluacion() + ".</p>"
+                        + "<p>Atentamente,<br><b>Departamento de Salud Ocupacional - NutriSalud</b></p>";
+
+                return new DatosEnvioIMC(
+                        asunto,
+                        cuerpo,
+                        nombreArchivo,
+                        pdfBytes,
+                        mapToResponse(evaluacion));
+            });
+
+        } catch (RuntimeException e) {
+
+            envioResultadoIMCService.finalizarIntento(
+                    evaluacionId,
+                    reserva.intentoId(),
+                    EstadoEnvioCorreo.FALLIDO,
+                    "Error durante la preparación del correo o PDF.");
+
+            throw e;
         }
-        if (evaluacion.getEstado() != EstadoEvaluacion.APROBADO) {
-            throw new IllegalStateException("La evaluación debe estar APROBADA antes de poder enviarla.");
+
+        // 3. Enviar el correo fuera de la transacción.
+        try {
+
+            emailService.enviarCorreoConPDF(
+                    reserva.destinatario(),
+                    datos.asunto(),
+                    datos.cuerpo(),
+                    datos.nombreArchivo(),
+                    datos.pdfBytes());
+
+        } catch (RuntimeException e) {
+
+            EstadoEnvioCorreo estadoError = esFalloSMTPConfirmado(e)
+                    ? EstadoEnvioCorreo.FALLIDO
+                    : EstadoEnvioCorreo.INDETERMINADO;
+
+            String detalle = estadoError == EstadoEnvioCorreo.FALLIDO
+                    ? "No fue posible iniciar correctamente el envío SMTP."
+                    : "No se pudo confirmar la aceptación del correo.";
+
+            envioResultadoIMCService.finalizarIntento(
+                    evaluacionId,
+                    reserva.intentoId(),
+                    estadoError,
+                    detalle);
+
+            throw e;
         }
-        byte[] pdfBytes = pdfGeneratorService.generarPdfIMC(evaluacion);
-        String nombreArchivo = "Resultado_IMC_" + evaluacion.getTrabajador().getDocumentoIdentidad() + ".pdf";
 
-        // 2. Enviar el correo al trabajador
-        String asunto = "Resultado de su Evaluación Médica Ocupacional - NutriSalud";
-        String cuerpo = "<h3>Estimado/a " + evaluacion.getTrabajador().getNombres() + ",</h3>" +
-                "<p>Adjunto encontrará el resultado de su evaluación de IMC realizada el " + evaluacion.getFechaEvaluacion() + ".</p>" +
-                "<p>Atentamente,<br><b>Departamento de Salud Ocupacional - NutriSalud</b></p>";
+        // 4. Confirmar el envío y actualizar el estado clínico.
+        envioResultadoIMCService.finalizarIntento(
+                evaluacionId,
+                reserva.intentoId(),
+                EstadoEnvioCorreo.ACEPTADO_SMTP,
+                null);
 
-        emailService.enviarCorreoConPDF(evaluacion.getTrabajador().getCorreo(), asunto, cuerpo, nombreArchivo, pdfBytes);
+        datos.respuesta().setEstado(EstadoEvaluacion.ENVIADO);
 
-        // 3. Cambiar estado a ENVIADO
-        evaluacion.setEstado(EstadoEvaluacion.ENVIADO);
-
-        return mapToResponse(evaluacionIMCRepo.save(evaluacion));
+        return datos.respuesta();
     }
 
+    // Identificar errores que impidieron iniciar el envío SMTP.
+    private boolean esFalloSMTPConfirmado(Throwable error) {
+
+        Throwable causa = error;
+
+        while (causa != null) {
+
+            if (causa instanceof MailAuthenticationException
+                    || causa instanceof MailPreparationException
+                    || causa instanceof MailParseException
+                    || causa instanceof java.net.ConnectException
+                    || causa instanceof java.net.UnknownHostException
+                    || causa instanceof java.net.NoRouteToHostException) {
+
+                return true;
+            }
+
+            if (causa instanceof MailSendException envioError) {
+
+                Exception[] errores = envioError.getMessageExceptions();
+
+                if (errores.length > 0) {
+                    return java.util.Arrays.stream(errores)
+                            .allMatch(this::esFalloSMTPConfirmado);
+                }
+            }
+
+            causa = causa.getCause();
+        }
+
+        return false;
+    }
+
+    // Datos necesarios para enviar el correo sin mantener abierta una transacción.
+    private record DatosEnvioIMC(
+            String asunto,
+            String cuerpo,
+            String nombreArchivo,
+            byte[] pdfBytes,
+            EvaluacionIMCResponse respuesta) {
+    }
 
     //Metodo Auxiliar
     private EvaluacionIMCResponse mapToResponse(EvaluacionIMC evaluacion){

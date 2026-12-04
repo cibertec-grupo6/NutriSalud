@@ -10,9 +10,23 @@ import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 import java.time.LocalDate;
 import java.util.List;
 
+
+import java.util.Optional;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+
+
 public interface IEvaluacionIMCRepository extends JpaRepository<EvaluacionIMC, Long> {
 
-    List<EvaluacionIMC> findAllByOrderByIdDesc();
+   
+	
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM EvaluacionIMC e WHERE e.id = :id")
+    Optional<EvaluacionIMC> buscarPorIdConBloqueo(@Param("id") Long id);
+	
+	
+	
+	List<EvaluacionIMC> findAllByOrderByIdDesc();
 
     // Metodo para ver el historial del IMC del trabajador
     List<EvaluacionIMC> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);

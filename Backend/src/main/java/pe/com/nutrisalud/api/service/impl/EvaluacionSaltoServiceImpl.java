@@ -192,10 +192,15 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 .alturaSaltoCm(evaluacion.getAlturaSaltoCm())
                 .clasificacionRendimiento(evaluacion.getClasificacionRendimiento())
                 .fechaEvaluacion(evaluacion.getFechaEvaluacion())
+                // Fecha de registro de la evaluación.
+                .fechaRegistro(evaluacion.getFechaRegistro())
                 .estado(evaluacion.getEstado())
                 .tipoEvaluacion("SALTO_VERTICAL")
                 .nombreEvaluador(evaluacion.getEvaluador().getNombres() + " " + evaluacion.getEvaluador().getApellidos())
                 .cargoEvaluador(evaluacion.getEvaluador().getCargo().getNombre())
+                // Identificación del trabajador y su empresa.
+                .documentoTrabajador(evaluacion.getTrabajador().getDocumentoIdentidad())
+                .razonSocialEmpresa(evaluacion.getTrabajador().getEmpresa().getRazonSocial())
                 .build();
     }
 }

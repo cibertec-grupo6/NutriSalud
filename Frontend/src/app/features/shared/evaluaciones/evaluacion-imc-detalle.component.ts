@@ -22,6 +22,12 @@ import { EvaluacionService } from '../../../core/services/evaluacion.service';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
 import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.component';
 
+
+import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { EMPTY, switchMap } from 'rxjs';
+
+
 @Component({
   selector: 'app-evaluacion-imc-detalle',
   standalone: true,
@@ -98,7 +104,44 @@ import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.comp
                   Corregir medición
                 </button>
               }
-              <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
+              
+			  
+			  @if (puedeComunicar) {
+
+			    @if (evaluacion.estado === 'PENDIENTE') {
+			      <button mat-flat-button type="button"
+			        class="ns-primary-button"
+			        [disabled]="procesando()"
+			        (click)="aprobarResultado()">
+			        <mat-icon>check_circle</mat-icon>
+			        Aprobar evaluación
+			      </button>
+			    }
+
+			    @if (evaluacion.estado === 'APROBADO') {
+			      <button mat-flat-button type="button"
+			        class="ns-primary-button"
+			        [disabled]="procesando()"
+			        (click)="enviarResultado()">
+			        <mat-icon>mail</mat-icon>
+			        Enviar resultado por correo
+			      </button>
+			    }
+
+			    @if (evaluacion.estado === 'ENVIADO') {
+			      <span class="flex items-center gap-2 text-sm font-semibold text-green-700">
+			        <mat-icon>mark_email_read</mat-icon>
+			        Resultado enviado
+			      </span>
+			    }
+
+			    @if (procesando()) {
+			      <mat-spinner [diameter]="22" />
+			    }
+			  }
+			  
+			  
+			  <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
             </div>
           </div>
 
@@ -142,6 +185,12 @@ export class EvaluacionIMCDetalleComponent {
   readonly permitirEdicion = signal(true);
   readonly volverUrl = signal('/enfermera/imc');
 
+  
+  readonly procesando = signal(false);
+  readonly puedeComunicar =
+    this.route.snapshot.data['permitirEdicion'] === false &&
+    inject(TokenStorageService).getRol() === 'MEDICO';
+  
   protected readonly formatearFechaEvaluacion = formatearFechaEvaluacion;
   protected readonly formatearHoraRegistro = formatearHoraRegistro;
   protected readonly etiquetaClasificacionIMC = etiquetaClasificacionIMC;
@@ -165,6 +214,77 @@ export class EvaluacionIMCDetalleComponent {
       });
   }
 
+  
+  aprobarResultado(): void {
+    this.ejecutarComunicacion('aprobar');
+  }
+
+  enviarResultado(): void {
+    this.ejecutarComunicacion('enviar');
+  }
+
+  private ejecutarComunicacion(accion: 'aprobar' | 'enviar'): void {
+    const evaluacion = this.evaluacion();
+
+    if (!evaluacion || !this.puedeComunicar || this.procesando()) {
+      return;
+    }
+
+    const aprobando = accion === 'aprobar';
+
+    if (
+      evaluacion.estado !== (aprobando ? 'PENDIENTE' : 'APROBADO')
+    ) {
+      return;
+    }
+
+    this.procesando.set(true);
+
+    const confirmacion = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titulo: aprobando ? 'Aprobar evaluación' : 'Enviar resultado',
+        mensaje: aprobando
+          ? `¿Deseas aprobar la evaluación IMC de ${evaluacion.nombreTrabajador}?`
+          : `¿Deseas enviar el resultado IMC al correo registrado de ${evaluacion.nombreTrabajador}?`,
+        confirmarTexto: aprobando ? 'Aprobar' : 'Enviar',
+        cancelarTexto: 'Cancelar',
+      },
+      width: '100%',
+      maxWidth: '440px',
+    });
+
+    confirmacion.afterClosed()
+      .pipe(
+        switchMap((confirmado) => {
+          if (!confirmado) {
+            return EMPTY;
+          }
+
+          return aprobando
+            ? this.evaluacionService.aprobarIMC(evaluacion.id)
+            : this.evaluacionService.enviarIMC(evaluacion.id);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.procesando.set(false)),
+      )
+      .subscribe({
+        next: (resultado) => {
+          this.evaluacion.set(resultado);
+
+          this.snackBar.open(
+            aprobando
+              ? 'Evaluación aprobada correctamente.'
+              : 'Correo aceptado por el servidor de envío.',
+            'Cerrar',
+            { duration: 5000 },
+          );
+        },
+        error: (error: HttpErrorResponse) =>
+          mostrarErrorHttp(error, this.snackBar),
+      });
+  }
+  
+  
   abrirTabla(): void {
     this.dialog.open(ClasificacionIMCDialogComponent, {
       width: '100%',

@@ -30,7 +30,18 @@ export class EvaluacionService {
   actualizarIMC(id: number, request: EvaluacionIMCRequest): Observable<EvaluacionIMCResponse> {
     return this.http.put<EvaluacionIMCResponse>(`${this.imcUrl}/${id}`, request);
   }
+  
+  
+  
+  aprobarIMC(id: number): Observable<EvaluacionIMCResponse> {
+    return this.http.put<EvaluacionIMCResponse>(`${this.imcUrl}/${id}/aprobar`, null);
+  }
 
+  enviarIMC(id: number): Observable<EvaluacionIMCResponse> {
+    return this.http.put<EvaluacionIMCResponse>(`${this.imcUrl}/${id}/enviar`, null);
+  }
+  
+  
   listarSalto(): Observable<EvaluacionSaltoResponse[]> {
     return this.http.get<EvaluacionSaltoResponse[]>(this.saltoUrl);
   }
@@ -38,6 +49,24 @@ export class EvaluacionService {
   obtenerSalto(id: number): Observable<EvaluacionSaltoResponse> {
     return this.http.get<EvaluacionSaltoResponse>(`${this.saltoUrl}/${id}`);
   }
+  
+  
+  
+  
+  // HU13: Consulta los resultados de salto del trabajador seleccionado.
+  consultarSalto(
+    id: number,
+    trabajadorId: number
+  ): Observable<EvaluacionSaltoResponse> {
+
+    return this.http.get<EvaluacionSaltoResponse>(
+      `${this.saltoUrl}/${id}/consulta`,
+      { params: { trabajadorId } }
+    );
+  }
+  
+  
+  
 
   registrarSalto(request: EvaluacionSaltoRequest): Observable<EvaluacionSaltoResponse> {
     return this.http.post<EvaluacionSaltoResponse>(this.saltoUrl, request);

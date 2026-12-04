@@ -22,6 +22,24 @@ public class EvaluacionIMCController {
 
     private final IEvaluacionIMCService evaluacionIMCService;
 
+    
+    
+    @PostMapping
+    @PreAuthorize("hasRole('ENFERMERA')")
+    public ResponseEntity<EvaluacionIMCResponse> registrarEvaluacion(@Valid @RequestBody EvaluacionIMCRequest request) {
+        String correoEvaluador = SecurityContextHolder.getContext().getAuthentication().getName();
+        EvaluacionIMCResponse respuesta = evaluacionIMCService.registrarYCalcularIMC(request, correoEvaluador);
+        return new ResponseEntity<>(respuesta, HttpStatus.CREATED);
+    }
+    
+    
+     
+    
+    
+    
+    
+    
+    
     @GetMapping
     @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
     public ResponseEntity<List<EvaluacionIMCResponse>> listarEvaluaciones() {
@@ -59,7 +77,7 @@ public class EvaluacionIMCController {
         return ResponseEntity.ok(evaluacionIMCService.enviarEvaluacion(id, correoMedico));
     }
     
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/detalle")
     @PreAuthorize("hasAnyRole('MEDICO','ENFERMERA')")
     public ResponseEntity<EvaluacionIMCResponse> obtenerDetalle(@PathVariable Long id) {
         return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));

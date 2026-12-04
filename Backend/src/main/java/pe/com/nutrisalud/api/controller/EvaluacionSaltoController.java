@@ -21,13 +21,13 @@ public class EvaluacionSaltoController {
     private final IEvaluacionSaltoService evaluacionSaltoService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<List<EvaluacionSaltoResponse>> listarEvaluaciones() {
         return ResponseEntity.ok(evaluacionSaltoService.listarTodas());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<EvaluacionSaltoResponse> obtenerEvaluacion(@PathVariable Long id) {
         return ResponseEntity.ok(evaluacionSaltoService.obtenerPorId(id));
     }
@@ -55,6 +55,29 @@ public class EvaluacionSaltoController {
         return ResponseEntity.ok(respuesta);
     }
 
+    
+ // Define la ruta para consultar una evaluación de salto por su ID.
+    @GetMapping("/{id}/consulta")
+
+    // Permite el acceso únicamente a usuarios con rol médico.
+    @PreAuthorize("hasRole('MEDICO')")
+    public ResponseEntity<EvaluacionSaltoResponse> consultarEvaluacion(
+
+            // Recibe el ID de la evaluación seleccionada.
+            @PathVariable Long id,
+
+            // Recibe el ID del trabajador seleccionado.
+            @RequestParam Long trabajadorId) {
+
+        // Llama al servicio para consultar los resultados y verificar
+        // que la evaluación pertenece al trabajador seleccionado.
+        // Devuelve los resultados al Frontend si la consulta es exitosa.
+        return ResponseEntity.ok(
+                evaluacionSaltoService.consultarEvaluacion(id, trabajadorId));
+    } 
+    
+          
+    
     @PutMapping("/{id}/enviar")
     @PreAuthorize("hasRole('MEDICO')")
     public ResponseEntity<EvaluacionSaltoResponse> enviarEvaluacion(@PathVariable Long id) {
