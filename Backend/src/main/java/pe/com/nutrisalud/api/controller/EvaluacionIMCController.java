@@ -58,4 +58,10 @@ public class EvaluacionIMCController {
         String correoMedico = SecurityContextHolder.getContext().getAuthentication().getName();
         return ResponseEntity.ok(evaluacionIMCService.enviarEvaluacion(id, correoMedico));
     }
+    
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('MEDICO','ENFERMERA')")
+    public ResponseEntity<EvaluacionIMCResponse> obtenerDetalle(@PathVariable Long id) {
+        return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));
+    }
 }

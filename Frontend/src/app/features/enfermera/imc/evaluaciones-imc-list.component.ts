@@ -19,7 +19,7 @@ import {
 } from '../../../core/models/evaluacion.model';
 import { EvaluacionService } from '../../../core/services/evaluacion.service';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
-import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.component';
+import { ClasificacionIMCDialogComponent } from '../../shared/evaluaciones/clasificacion-imc-dialog.component';
 
 @Component({
   selector: 'app-evaluaciones-imc-list',

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { EvaluacionIMCDetalleComponent } from './evaluacion-imc-detalle.component';
+import { EvaluacionIMCDetalleComponent } from '../../shared/evaluaciones/evaluacion-imc-detalle.component';
 import { EvaluacionIMCFormComponent } from './evaluacion-imc-form.component';
 import { EvaluacionesIMCListComponent } from './evaluaciones-imc-list.component';
 

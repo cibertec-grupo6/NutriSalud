@@ -7,7 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import {
   claseClasificacionIMC,
@@ -92,13 +92,13 @@ import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.comp
             </dl>
 
             <div class="mt-5 flex flex-wrap gap-3">
-              @if (evaluacion.estado === 'PENDIENTE') {
+              @if (evaluacion.estado === 'PENDIENTE' && permitirEdicion()) {
                 <button mat-flat-button type="button" class="ns-primary-button" [routerLink]="['editar']">
                   <mat-icon class="!text-[18px]">edit</mat-icon>
                   Corregir medición
                 </button>
               }
-              <button mat-stroked-button type="button" routerLink="/enfermera/imc">Volver al listado</button>
+              <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
             </div>
           </div>
 
@@ -123,7 +123,7 @@ import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.comp
         } @else {
           <div class="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-[#C8102E]">
             No se encontró la evaluación solicitada.
-            <button mat-button type="button" routerLink="/enfermera/imc">Volver al listado</button>
+            <button mat-button type="button" routerLink="../">Volver al listado</button>
           </div>
         }
       }
@@ -139,6 +139,8 @@ export class EvaluacionIMCDetalleComponent {
 
   readonly evaluacion = signal<EvaluacionIMCResponse | null>(null);
   readonly cargando = signal(true);
+  readonly permitirEdicion = signal(true);
+  readonly volverUrl = signal('/enfermera/imc');
 
   protected readonly formatearFechaEvaluacion = formatearFechaEvaluacion;
   protected readonly formatearHoraRegistro = formatearHoraRegistro;
@@ -148,6 +150,8 @@ export class EvaluacionIMCDetalleComponent {
   protected readonly codigoEvaluacion = codigoEvaluacion;
 
   constructor() {
+    this.permitirEdicion.set(this.route.snapshot.data['permitirEdicion'] ?? true);
+    this.volverUrl.set(this.route.snapshot.data['volverUrl'] ?? '/enfermera/imc');
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.evaluacionService
       .obtenerIMC(id)
