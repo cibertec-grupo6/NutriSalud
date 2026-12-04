@@ -98,7 +98,7 @@ import { ClasificacionIMCDialogComponent } from './clasificacion-imc-dialog.comp
                   Corregir medición
                 </button>
               }
-              <button mat-stroked-button type="button" routerLink="../">Volver al listado</button>
+              <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
             </div>
           </div>
 
@@ -140,6 +140,7 @@ export class EvaluacionIMCDetalleComponent {
   readonly evaluacion = signal<EvaluacionIMCResponse | null>(null);
   readonly cargando = signal(true);
   readonly permitirEdicion = signal(true);
+  readonly volverUrl = signal('/enfermera/imc');
 
   protected readonly formatearFechaEvaluacion = formatearFechaEvaluacion;
   protected readonly formatearHoraRegistro = formatearHoraRegistro;
@@ -150,6 +151,7 @@ export class EvaluacionIMCDetalleComponent {
 
   constructor() {
     this.permitirEdicion.set(this.route.snapshot.data['permitirEdicion'] ?? true);
+    this.volverUrl.set(this.route.snapshot.data['volverUrl'] ?? '/enfermera/imc');
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.evaluacionService
       .obtenerIMC(id)
