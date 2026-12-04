@@ -11,6 +11,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface IEvaluacionIMCRepository extends JpaRepository<EvaluacionIMC, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM EvaluacionIMC e WHERE e.id = :id")
+    java.util.Optional<EvaluacionIMC> buscarParaActualizar(@Param("id") Long id);
+
 
     List<EvaluacionIMC> findAllByOrderByIdDesc();
 

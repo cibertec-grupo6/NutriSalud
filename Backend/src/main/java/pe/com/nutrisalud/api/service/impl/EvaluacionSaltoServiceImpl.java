@@ -15,7 +15,6 @@ import pe.com.nutrisalud.api.model.enums.Rol;
 import pe.com.nutrisalud.api.repository.IEvaluacionSaltoRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
-import pe.com.nutrisalud.api.service.EmailService;
 import pe.com.nutrisalud.api.service.IEvaluacionSaltoService;
 import pe.com.nutrisalud.api.util.PdfGeneratorService;
 import pe.com.nutrisalud.api.util.SaltoVerticalCalculator;
@@ -33,7 +32,7 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
     private final ITrabajadorRepository trabajadorRepository;
     private final IUsuarioRepository usuarioRepository;
     private final PdfGeneratorService pdfGeneratorService;
-    private final EmailService emailService;
+    private final pe.com.nutrisalud.api.service.NotificacionResultadoService notificacionResultadoService;
 
     @Override
     public EvaluacionSaltoResponse registrarYCalcularSalto(EvaluacionSaltoRequest request, String correoEvaluador) {
@@ -83,8 +82,9 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
     }
 
     @Override
+    @Transactional
     public EvaluacionSaltoResponse actualizarSalto(Long evaluacionId, EvaluacionSaltoRequest request) {
-        EvaluacionSalto evaluacion = evaluacionSaltoRepository.findById(evaluacionId)
+        EvaluacionSalto evaluacion = evaluacionSaltoRepository.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
 
         if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
@@ -106,30 +106,37 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
     }
 
     @Override
+    @Transactional
     public EvaluacionSaltoResponse aprobarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionSalto evaluacion = evaluacionSaltoRepository.findById(evaluacionId)
+        EvaluacionSalto evaluacion = evaluacionSaltoRepository.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
 
         Usuario medico = usuarioRepository.findByCorreo(correoMedico)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (medico.getRol() != Rol.MEDICO) {
+        if (medico.getRol() != Rol.MEDICO || !Boolean.TRUE.equals(medico.getActivo())) {
             throw new IllegalStateException("Solo un usuario con rol MÉDICO puede aprobar evaluaciones.");
         }
 
+        if (evaluacion.getEstado() != EstadoEvaluacion.PENDIENTE) {
+            throw new IllegalStateException("Solo se pueden aprobar evaluaciones pendientes.");
+        }
+        evaluacion.setAprobador(medico);
+        evaluacion.setFechaAprobacion(java.time.LocalDateTime.now());
         evaluacion.setEstado(EstadoEvaluacion.APROBADO);
         return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
     }
 
     @Override
+    @Transactional
     public EvaluacionSaltoResponse enviarEvaluacion(Long evaluacionId, String correoMedico) {
-        EvaluacionSalto evaluacion = evaluacionSaltoRepository.findById(evaluacionId)
+        EvaluacionSalto evaluacion = evaluacionSaltoRepository.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
 
         Usuario medico = usuarioRepository.findByCorreo(correoMedico)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (medico.getRol() != Rol.MEDICO) {
+        if (medico.getRol() != Rol.MEDICO || !Boolean.TRUE.equals(medico.getActivo())) {
             throw new IllegalStateException("Solo un usuario con rol MÉDICO puede enviar evaluaciones.");
         }
 
@@ -138,8 +145,6 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
             throw new IllegalStateException("La evaluación debe estar APROBADA antes de poder enviarla.");
         }
 
-        // 1. Generar el PDF en memoria
-        byte[] pdfBytes = pdfGeneratorService.generarPdfSaltoVertical(evaluacion);
         String nombreArchivo = "Resultado_SaltoVertical_" + evaluacion.getTrabajador().getDocumentoIdentidad() + ".pdf";
 
         // 2. Enviar el correo al trabajador
@@ -149,12 +154,13 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 "<p>Su altura de salto fue de <b>" + evaluacion.getAlturaSaltoCm() + " cm</b>, con una clasificación de <b>" + evaluacion.getClasificacionRendimiento().name().replace('_', ' ') + "</b>.</p>" +
                 "<p>Atentamente,<br><b>Departamento de Salud Ocupacional - NutriSalud</b></p>";
 
-        emailService.enviarCorreoConPDF(evaluacion.getTrabajador().getCorreo(), asunto, cuerpo, nombreArchivo, pdfBytes);
+        EvaluacionSaltoResponse respuesta = mapToResponse(evaluacion);
+        notificacionResultadoService.enviar("SALTO_VERTICAL", evaluacionId, evaluacion.getTrabajador(), medico,
+                asunto, cuerpo, nombreArchivo, () -> pdfGeneratorService.generarPdfSaltoVertical(evaluacion));
 
-        // 3. Cambiar estado a ENVIADO
-        evaluacion.setEstado(EstadoEvaluacion.ENVIADO);
+        // El estado clinico aprobado se conserva; el resultado del correo se guarda por intento.
 
-        return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
+        return respuesta;
     }
     
     

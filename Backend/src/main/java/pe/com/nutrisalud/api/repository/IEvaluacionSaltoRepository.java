@@ -11,6 +11,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface IEvaluacionSaltoRepository extends JpaRepository<EvaluacionSalto, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT e FROM EvaluacionSalto e WHERE e.id = :id")
+    java.util.Optional<EvaluacionSalto> buscarParaActualizar(@Param("id") Long id);
+
     List<EvaluacionSalto> findAllByOrderByIdDesc();
 
     List<EvaluacionSalto> findByTrabajadorIdOrderByFechaEvaluacionDesc(Long trabajadorId);
