@@ -1,3 +1,4 @@
+
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -8,6 +9,11 @@ import {
   EvaluacionSaltoRequest,
   EvaluacionSaltoResponse,
 } from '../models/evaluacion.model';
+
+export type ConsultaSaltoResponse = Omit<
+  EvaluacionSaltoResponse,
+  'documentoTrabajador' | 'razonSocialEmpresa'
+> & { protocolo: string };
 
 @Injectable({ providedIn: 'root' })
 export class EvaluacionService {
@@ -37,6 +43,28 @@ export class EvaluacionService {
 
   obtenerSalto(id: number): Observable<EvaluacionSaltoResponse> {
     return this.http.get<EvaluacionSaltoResponse>(`${this.saltoUrl}/${id}`);
+  }
+
+  // HU13 - Consultar historial de salto del trabajador
+  listarSaltoPorTrabajador(trabajadorId: number): Observable<{
+    historialSalto: ConsultaSaltoResponse[];
+  }> {
+    return this.http.get<{
+      historialSalto: ConsultaSaltoResponse[];
+    }>(
+      `${environment.apiUrl}/dashboard/trabajadores/${trabajadorId}/historial`
+    );
+  }
+
+  // HU13 - Consultar una evaluación específica
+  consultarSalto(
+    id: number,
+    trabajadorId: number
+  ): Observable<ConsultaSaltoResponse> {
+    return this.http.get<ConsultaSaltoResponse>(
+      `${this.saltoUrl}/${id}`,
+      { params: { trabajadorId } }
+    );
   }
 
   registrarSalto(request: EvaluacionSaltoRequest): Observable<EvaluacionSaltoResponse> {

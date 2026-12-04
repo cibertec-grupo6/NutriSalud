@@ -85,3 +85,42 @@ CREATE TABLE IF NOT EXISTS evaluacion_salto (
 
 
 select * from evaluacion_salto;
+
+
+
+
+-- CONSULTAS DE VERIFICACIÓN DE DATOS
+-- =================================
+
+USE nutrisalud_db;
+
+SELECT * FROM cargo;
+
+SELECT id, nombres, apellidos, correo, rol, activo
+FROM usuario;
+
+SELECT * FROM empresa;
+
+SELECT * FROM trabajador;
+
+SELECT * FROM evaluacion_imc;
+
+SELECT * FROM evaluacion_salto;
+
+
+SELECT id, nombres, apellidos, correo, rol, activo, cargo_id
+FROM nutrisalud_db.usuario;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
