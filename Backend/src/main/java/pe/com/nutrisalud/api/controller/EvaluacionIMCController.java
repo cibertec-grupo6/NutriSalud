@@ -9,7 +9,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import pe.com.nutrisalud.api.model.dto.request.EvaluacionIMCRequest;
+import pe.com.nutrisalud.api.model.dto.request.EvaluacionSaltoRequest;
 import pe.com.nutrisalud.api.model.dto.response.EvaluacionIMCResponse;
+import pe.com.nutrisalud.api.model.dto.response.EvaluacionSaltoResponse;
 import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 
@@ -41,15 +43,23 @@ public class EvaluacionIMCController {
     
     
     @GetMapping
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<List<EvaluacionIMCResponse>> listarEvaluaciones() {
         return ResponseEntity.ok(evaluacionIMCService.listarTodas());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<EvaluacionIMCResponse> obtenerEvaluacion(@PathVariable Long id) {
         return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ENFERMERA')")
+    public ResponseEntity<EvaluacionIMCResponse> registrarEvaluacion(@Valid @RequestBody EvaluacionIMCRequest request) {
+        String correoEvaluador = SecurityContextHolder.getContext().getAuthentication().getName();
+        EvaluacionIMCResponse respuesta = evaluacionIMCService.registrarYCalcularIMC(request, correoEvaluador);
+        return new ResponseEntity<>(respuesta, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")

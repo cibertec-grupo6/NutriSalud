@@ -86,6 +86,7 @@ public class DashboardServiceImpl implements IDashboardService {
                 .imcCalculado(e.getImcCalculado())
                 .clasificacion(e.getClasificacion())
                 .fechaEvaluacion(e.getFechaEvaluacion())
+                .fechaRegistro(e.getFechaRegistro())
                 .estado(e.getEstado())
                 .tipoEvaluacion("IMC")
                 .nombreEvaluador(e.getEvaluador().getNombres() + " " + e.getEvaluador().getApellidos())
