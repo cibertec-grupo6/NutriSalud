@@ -84,29 +84,83 @@ CREATE TABLE IF NOT EXISTS evaluacion_salto (
 );
 
 
--- H13: aprobacion medica y seguimiento de notificaciones.
-ALTER TABLE evaluacion_imc
-    ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
-    ADD COLUMN aprobador_id BIGINT,
-    ADD COLUMN fecha_aprobacion DATETIME(6),
-    ADD CONSTRAINT fk_imc_aprobador FOREIGN KEY (aprobador_id) REFERENCES usuario(id);
-
-ALTER TABLE evaluacion_salto
-    ADD COLUMN aprobador_id BIGINT,
-    ADD COLUMN fecha_aprobacion DATETIME(6),
-    ADD CONSTRAINT fk_salto_aprobador FOREIGN KEY (aprobador_id) REFERENCES usuario(id);
-
-CREATE TABLE notificacion_resultado (
+-- HU19: Auditoria de envios de resultados IMC
+CREATE TABLE IF NOT EXISTS envio_resultado_imc (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    tipo_evaluacion VARCHAR(255) NOT NULL,
-    evaluacion_id BIGINT NOT NULL,
-    destinatario VARCHAR(255) NOT NULL,
+    evaluacion_imc_id BIGINT NOT NULL,
+    medico_id BIGINT NOT NULL,
+    destinatario VARCHAR(254) NOT NULL,
     fecha_intento DATETIME(6) NOT NULL,
-    estado VARCHAR(255) NOT NULL,
-    error VARCHAR(255),
-    solicitante_id BIGINT NOT NULL,
-    INDEX idx_notificacion_evaluacion (tipo_evaluacion, evaluacion_id),
-    FOREIGN KEY (solicitante_id) REFERENCES usuario(id)
+    fecha_finalizacion DATETIME(6),
+    estado ENUM(
+        'ACEPTADO_SMTP',
+        'EN_PROCESO',
+        'FALLIDO',
+        'INDETERMINADO'
+    ) NOT NULL,
+    detalle_error VARCHAR(500),
+
+    CONSTRAINT fk_envio_imc_evaluacion
+        FOREIGN KEY (evaluacion_imc_id)
+        REFERENCES evaluacion_imc(id),
+
+    CONSTRAINT fk_envio_imc_medico
+        FOREIGN KEY (medico_id)
+        REFERENCES usuario(id)
 );
 
+
+
+SHOW CREATE TABLE nutrisalud_db.envio_resultado_imc;
 select * from evaluacion_salto;
+
+
+
+
+
+
+
+USE nutrisalud_db;
+
+SELECT * FROM evaluacion_salto;
+
+SELECT * FROM trabajador;
+
+SELECT * FROM empresa;
+
+
+SELECT id, nombres, apellidos, correo, rol, activo
+FROM usuario;
+
+
+
+
+
+
+USE nutrisalud_db;
+
+SHOW TABLES LIKE 'envio_resultado_imc';
+
+DESCRIBE envio_resultado_imc;
+
+SELECT * FROM envio_resultado_imc;
+
+
+
+
+SELECT
+    COLUMN_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'nutrisalud_db'
+  AND TABLE_NAME = 'envio_resultado_imc'
+  AND REFERENCED_TABLE_NAME IS NOT NULL;
+  
+  
+  SELECT * FROM nutrisalud_db.envio_resultado_imc;
+  
+  
+  SELECT *
+FROM nutrisalud_db.envio_resultado_imc
+ORDER BY id;

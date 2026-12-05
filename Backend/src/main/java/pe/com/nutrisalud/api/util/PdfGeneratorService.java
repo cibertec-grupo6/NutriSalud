@@ -2,6 +2,7 @@ package pe.com.nutrisalud.api.util;
 
 import com.lowagie.text.*;
 import com.lowagie.text.Font;
+import com.lowagie.text.Image;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import org.springframework.stereotype.Service;
@@ -10,10 +11,35 @@ import pe.com.nutrisalud.api.model.entity.EvaluacionSalto;
 
 import java.awt.*;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
+import java.util.logging.Logger;
 
 @Service
 public class PdfGeneratorService {
+
+    private static final Logger LOGGER = Logger.getLogger(PdfGeneratorService.class.getName());
+    private static final Color AZUL_INSTITUCIONAL = new Color(0x00365A);
+    private static final Color ROJO_INSTITUCIONAL = new Color(0xC8102E);
+
+    // Carga el logotipo desde los recursos del Backend, incluso dentro del JAR.
+    private void agregarLogoIMC(Document document) throws DocumentException {
+        try (InputStream recurso = PdfGeneratorService.class.getResourceAsStream("/images/logo-nutrisalud.png")) {
+            if (recurso == null) {
+                LOGGER.warning("No se encontró el logotipo de NutriSalud; se generará el PDF sin logo.");
+                return;
+            }
+            Image logo = Image.getInstance(recurso.readAllBytes());
+            logo.scaleToFit(120f, 120f);
+            logo.setAlignment(Element.ALIGN_CENTER);
+            logo.setSpacingAfter(8f);
+            document.add(logo);
+        } catch (IOException | BadElementException e) {
+            LOGGER.warning("No se pudo cargar el logotipo de NutriSalud; se generará el PDF sin logo.");
+        }
+    }
+
 
     public byte[] generarPdfIMC(EvaluacionIMC evaluacion) {
         Document document = new Document(PageSize.A4);
@@ -23,15 +49,21 @@ public class PdfGeneratorService {
             PdfWriter.getInstance(document, out);
             document.open();
 
-            // 1. Encabezado
-            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18, Color.DARK_GRAY);
+            // 1. Encabezado institucional
+            agregarLogoIMC(document);
+            Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16, AZUL_INSTITUCIONAL);
             Paragraph title = new Paragraph("RESULTADO DE EVALUACIÓN MÉDICA OCUPACIONAL", titleFont);
             title.setAlignment(Element.ALIGN_CENTER);
             document.add(title);
-            document.add(Chunk.NEWLINE);
+            Font codigoFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, ROJO_INSTITUCIONAL);
+            Paragraph codigo = new Paragraph(String.format("Evaluación IMC-%03d", evaluacion.getId()), codigoFont);
+            codigo.setAlignment(Element.ALIGN_CENTER);
+            codigo.setSpacingBefore(6f);
+            codigo.setSpacingAfter(12f);
+            document.add(codigo);
 
             // 2. Datos del Trabajador
-            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, Color.DARK_GRAY);
+            Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, AZUL_INSTITUCIONAL);
             Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 11, Color.DARK_GRAY);
 
             String cargoTrabajador = (evaluacion.getTrabajador().getCargo() != null && !evaluacion.getTrabajador().getCargo().isBlank())
@@ -52,17 +84,16 @@ public class PdfGeneratorService {
             document.add(new Paragraph("Talla: " + evaluacion.getTallaM() + " m", normalFont));
 
             // Resaltar el resultado
-            Font resultFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, Color.BLUE);
+            Font resultFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14, AZUL_INSTITUCIONAL);
             document.add(new Paragraph("IMC Calculado: " + evaluacion.getImcCalculado(), resultFont));
             document.add(new Paragraph("Clasificación: " + evaluacion.getClasificacion().name().replace('_', ' '), resultFont));
             document.add(Chunk.NEWLINE);
 
             // 4. Pie de página
             Font footerFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 9, Color.GRAY);
-            Paragraph footer = new Paragraph("Este documento es un resultado preliminar generado por el sistema NutriSalud.\nPara consultas, comuníquese con el departamento de Salud Ocupacional.", footerFont);
+            Paragraph footer = new Paragraph("Documento de resultados generado por el sistema NutriSalud.\nPara consultas, comuníquese con el departamento de Salud Ocupacional.", footerFont);
             footer.setAlignment(Element.ALIGN_CENTER);
             document.add(footer);
-
             document.close();
         } catch (DocumentException e) {
             throw new RuntimeException("Error al generar el PDF", e);
@@ -70,7 +101,7 @@ public class PdfGeneratorService {
 
         return out.toByteArray();
     }
-
+            
     public byte[] generarPdfSaltoVertical(EvaluacionSalto evaluacion) {
         Document document = new Document(PageSize.A4);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

@@ -51,6 +51,11 @@ export interface EvaluacionSaltoResponse {
   fechaRegistro?: string;
   estado: EstadoEvaluacion;
   tipoEvaluacion: string;
+  
+  //le indicamos a Angular que la respuesta del Backend contiene un campo adicional de tipo texto, cuyo contenido podremos mostrar en pantalla.
+  protocolo: string;
+  
+  
   nombreEvaluador: string;
   cargoEvaluador: string;
   documentoTrabajador: string;
