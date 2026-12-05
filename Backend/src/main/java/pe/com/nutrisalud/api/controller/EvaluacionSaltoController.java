@@ -56,27 +56,13 @@ public class EvaluacionSaltoController {
     }
 
     
- // Define la ruta para consultar una evaluación de salto por su ID.
+
     @GetMapping("/{id}/consulta")
-
-    // Permite el acceso únicamente a usuarios con rol médico.
     @PreAuthorize("hasRole('MEDICO')")
-    public ResponseEntity<EvaluacionSaltoResponse> consultarEvaluacion(
-
-            // Recibe el ID de la evaluación seleccionada.
-            @PathVariable Long id,
-
-            // Recibe el ID del trabajador seleccionado.
-            @RequestParam Long trabajadorId) {
-
-        // Llama al servicio para consultar los resultados y verificar
-        // que la evaluación pertenece al trabajador seleccionado.
-        // Devuelve los resultados al Frontend si la consulta es exitosa.
+    public ResponseEntity<EvaluacionSaltoResponse> consultarEvaluacion(@PathVariable Long id, @RequestParam Long trabajadorId) {
         return ResponseEntity.ok(
                 evaluacionSaltoService.consultarEvaluacion(id, trabajadorId));
-    } 
-    
-          
+    }
     
     @PutMapping("/{id}/enviar")
     @PreAuthorize("hasRole('MEDICO')")

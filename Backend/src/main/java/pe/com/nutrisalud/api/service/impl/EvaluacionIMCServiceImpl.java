@@ -15,6 +15,7 @@ import pe.com.nutrisalud.api.model.enums.Rol;
 import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
+import pe.com.nutrisalud.api.service.EmailService;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 import pe.com.nutrisalud.api.util.IMCCalculator;
 import pe.com.nutrisalud.api.service.EnvioResultadoIMCService;
@@ -83,14 +84,6 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
         return evaluacionIMCRepo.findAllByOrderByIdDesc().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public EvaluacionIMCResponse obtenerPorId(Long evaluacionId) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
-        return mapToResponse(evaluacion);
     }
 
     @Override
