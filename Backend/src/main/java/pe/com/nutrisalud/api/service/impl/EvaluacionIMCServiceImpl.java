@@ -169,6 +169,7 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
                 .imcCalculado(evaluacion.getImcCalculado())
                 .clasificacion(evaluacion.getClasificacion())
                 .fechaEvaluacion(evaluacion.getFechaEvaluacion())
+                .fechaRegistro(evaluacion.getFechaRegistro())
                 .estado(evaluacion.getEstado())
                 .tipoEvaluacion("IMC")
                 .nombreEvaluador(evaluacion.getEvaluador().getNombres() + " " + evaluacion.getEvaluador().getApellidos())

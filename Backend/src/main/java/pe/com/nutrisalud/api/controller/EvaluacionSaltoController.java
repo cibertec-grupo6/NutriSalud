@@ -21,13 +21,13 @@ public class EvaluacionSaltoController {
     private final IEvaluacionSaltoService evaluacionSaltoService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<List<EvaluacionSaltoResponse>> listarEvaluaciones() {
         return ResponseEntity.ok(evaluacionSaltoService.listarTodas());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO')")
     public ResponseEntity<EvaluacionSaltoResponse> obtenerEvaluacion(@PathVariable Long id) {
         return ResponseEntity.ok(evaluacionSaltoService.obtenerPorId(id));
     }
