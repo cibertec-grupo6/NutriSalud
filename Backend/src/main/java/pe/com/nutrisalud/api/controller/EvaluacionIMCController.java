@@ -49,7 +49,7 @@ public class EvaluacionIMCController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ENFERMERA', 'MEDICO', 'ADMIN')")
     public ResponseEntity<EvaluacionIMCResponse> obtenerEvaluacion(@PathVariable Long id) {
-        return ResponseEntity.ok(evaluacionIMCService.obtenerPorId(id));
+        return ResponseEntity.ok(evaluacionIMCService.obtenerDetalle(id));
     }
 
     @PutMapping("/{id}")

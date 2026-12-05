@@ -17,6 +17,12 @@ import java.time.LocalDateTime;
 @Table(name = "evaluacion_imc")
 public class EvaluacionIMC {
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "aprobador_id")
+    private Usuario aprobador;
+
+    private LocalDateTime fechaAprobacion;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
