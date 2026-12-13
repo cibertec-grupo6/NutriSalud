@@ -10,8 +10,6 @@ public interface IEvaluacionIMCService {
 
     List<EvaluacionIMCResponse> listarTodas();
 
-    EvaluacionIMCResponse obtenerPorId(Long evaluacionId);
-
     EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest);
 
     // 1. Solo cambia el estado a APROBADO

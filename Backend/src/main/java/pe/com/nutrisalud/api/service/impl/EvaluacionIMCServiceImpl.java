@@ -87,14 +87,6 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public EvaluacionIMCResponse obtenerPorId(Long evaluacionId) {
-        EvaluacionIMC evaluacion = evaluacionIMCRepo.findById(evaluacionId)
-                .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
-        return mapToResponse(evaluacion);
-    }
-
-    @Override
     @Transactional
     public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest) {
         EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarPorIdConBloqueo(evaluacionId)
