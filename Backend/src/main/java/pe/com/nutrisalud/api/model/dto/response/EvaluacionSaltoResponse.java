@@ -30,7 +30,9 @@ public class EvaluacionSaltoResponse {
     private String cargoEvaluador;
     private String documentoTrabajador;
     private String razonSocialEmpresa;
-    public String getProtocolo() {
-        return "Test de Sargent";
-    }
+
+    // HU16 CA02: metadatos canónicos del protocolo aplicado.
+    private String protocolo;
+    private String formula;
+    private String unidadResultado;
 }
