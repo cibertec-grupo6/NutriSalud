@@ -30,4 +30,13 @@ public class EvaluacionIMCResponse {
     private String cargoEvaluador;
     private String documentoTrabajador;
     private String razonSocialEmpresa;
+
+    // HU16 CA02: metadatos canónicos del protocolo aplicado.
+    private String protocolo;
+    private String formula;
+    @Builder.Default
+    private String unidadPeso = "kg";
+    @Builder.Default
+    private String unidadTalla = "m";
+    private String unidadResultado;
 }

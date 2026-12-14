@@ -34,7 +34,7 @@ export const MEDICO_ROUTES: Routes = [
 	        component: EvaluacionIMCDetalleComponent,
 	        data: {
 	          permitirEdicion: false,
-	          volverUrl: '/medico/dashboard'
+	          volverUrl: '/medico/dashboard?tab=evaluaciones'
 	        }
 	      },
 
@@ -44,7 +44,7 @@ export const MEDICO_ROUTES: Routes = [
 	        component: EvaluacionSaltoDetalleComponent,
 	        data: {
 	          permitirEdicion: false,
-	          volverUrl: '/medico/dashboard'
+	          volverUrl: '/medico/dashboard?tab=evaluaciones'
 	        }
 	      },
 	    ],

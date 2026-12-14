@@ -7,14 +7,9 @@ import java.util.List;
 
 public interface IEvaluacionSaltoService {
     EvaluacionSaltoResponse registrarYCalcularSalto(EvaluacionSaltoRequest request, String correoEvaluador);
-
     List<EvaluacionSaltoResponse> listarTodas();
-
     EvaluacionSaltoResponse obtenerPorId(Long evaluacionId);
-
     EvaluacionSaltoResponse actualizarSalto(Long evaluacionId, EvaluacionSaltoRequest request);
-
-
     EvaluacionSaltoResponse aprobarEvaluacion(Long evaluacionId, String correoMedico);
     EvaluacionSaltoResponse enviarEvaluacion(Long evaluacionId, String correoMedico);
     EvaluacionSaltoResponse consultarEvaluacion(Long evaluacionId, Long trabajadorId);

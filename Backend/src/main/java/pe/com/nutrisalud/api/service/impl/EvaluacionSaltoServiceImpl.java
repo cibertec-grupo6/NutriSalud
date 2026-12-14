@@ -207,6 +207,9 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 // Identificación del trabajador y su empresa.
                 .documentoTrabajador(evaluacion.getTrabajador().getDocumentoIdentidad())
                 .razonSocialEmpresa(evaluacion.getTrabajador().getEmpresa().getRazonSocial())
+                .protocolo(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getProtocolo())
+                .formula(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getFormula())
+                .unidadResultado(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getUnidadResultado())
                 .build();
     }
 }
