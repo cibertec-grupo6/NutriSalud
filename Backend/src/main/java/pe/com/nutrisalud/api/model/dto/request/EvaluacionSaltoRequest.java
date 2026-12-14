@@ -21,4 +21,6 @@ public class EvaluacionSaltoRequest {
     @DecimalMin(value = "100.0", message = "Ingresa el alcance en centímetros (ej. 260). El valor mínimo es 100.0 cm")
     @DecimalMax(value = "380.0", message = "El alcance con salto no puede superar los 380.0 cm")
     private Double alcanceSaltoCm;
+    
+    private Long protocoloVersionId; // opcional: si se envía, debe estar APROBADO
 }

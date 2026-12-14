@@ -7,12 +7,15 @@ import pe.com.nutrisalud.api.exception.ResourceNotFoundException;
 import pe.com.nutrisalud.api.model.dto.request.EvaluacionSaltoRequest;
 import pe.com.nutrisalud.api.model.dto.response.EvaluacionSaltoResponse;
 import pe.com.nutrisalud.api.model.entity.EvaluacionSalto;
+import pe.com.nutrisalud.api.model.entity.ProtocoloVersion;
 import pe.com.nutrisalud.api.model.entity.Trabajador;
 import pe.com.nutrisalud.api.model.entity.Usuario;
 import pe.com.nutrisalud.api.model.enums.ClasificacionSalto;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
+import pe.com.nutrisalud.api.model.enums.EstadoProtocoloVersion;
 import pe.com.nutrisalud.api.model.enums.Rol;
 import pe.com.nutrisalud.api.repository.IEvaluacionSaltoRepository;
+import pe.com.nutrisalud.api.repository.IProtocoloVersionRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
 import pe.com.nutrisalud.api.service.IEvaluacionSaltoService;
@@ -33,6 +36,7 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
     private final IUsuarioRepository usuarioRepository;
     private final PdfGeneratorService pdfGeneratorService;
     private final pe.com.nutrisalud.api.service.NotificacionResultadoService notificacionResultadoService;
+    private final IProtocoloVersionRepository protocoloVersionRepository;
 
     @Override
     public EvaluacionSaltoResponse registrarYCalcularSalto(EvaluacionSaltoRequest request, String correoEvaluador) {
@@ -50,7 +54,16 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
         double alturaSalto = SaltoVerticalCalculator.calcularAlturaSalto(request.getAlcanceSaltoCm(), request.getAlcanceReposoCm());
         double alturaRedondeada = SaltoVerticalCalculator.redondear(alturaSalto);
         ClasificacionSalto clasificacion = SaltoVerticalCalculator.determinarClasificacion(alturaRedondeada);
-
+        
+        ProtocoloVersion protocoloVersion = null;
+        if (request.getProtocoloVersionId() != null) {
+            protocoloVersion = protocoloVersionRepository.findById(request.getProtocoloVersionId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Versión de protocolo no encontrada con ID: " + request.getProtocoloVersionId()));
+            if (protocoloVersion.getEstado() != EstadoProtocoloVersion.APROBADO) {
+                throw new IllegalStateException("No se puede usar una versión de protocolo que no está APROBADA.");
+            }
+        }
+        
         EvaluacionSalto evaluacion = EvaluacionSalto.builder()
                 .trabajador(trabajador)
                 .alcanceReposoCm(request.getAlcanceReposoCm())
@@ -60,6 +73,7 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 .fechaEvaluacion(LocalDate.now())
                 .evaluador(evaluador)
                 .estado(EstadoEvaluacion.PENDIENTE)
+                .protocoloVersion(protocoloVersion)
                 .build();
 
         return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
@@ -210,6 +224,9 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
                 .protocolo(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getProtocolo())
                 .formula(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getFormula())
                 .unidadResultado(pe.com.nutrisalud.api.model.enums.TipoEvaluacion.SALTO_VERTICAL.getUnidadResultado())
+                .protocoloVersionId(evaluacion.getProtocoloVersion() != null ? evaluacion.getProtocoloVersion().getId() : null)
+                .nombreProtocolo(evaluacion.getProtocoloVersion() != null ? evaluacion.getProtocoloVersion().getProtocolo().getNombre() : null)
+                .numeroVersionProtocolo(evaluacion.getProtocoloVersion() != null ? evaluacion.getProtocoloVersion().getNumeroVersion() : null)
                 .build();
     }
 }

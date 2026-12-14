@@ -35,4 +35,8 @@ public class EvaluacionSaltoResponse {
     private String protocolo;
     private String formula;
     private String unidadResultado;
+    
+    private Long protocoloVersionId;
+    private String nombreProtocolo;
+    private Integer numeroVersionProtocolo;
 }
