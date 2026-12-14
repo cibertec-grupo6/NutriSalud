@@ -30,6 +30,10 @@ public class EvaluacionSalto {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trabajador_id", nullable = false)
     private Trabajador trabajador;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "protocolo_version_id", nullable = true)
+    private ProtocoloVersion protocoloVersion;
 
     @Column(name = "alcance_reposo_cm", nullable = false)
     private Double alcanceReposoCm;
