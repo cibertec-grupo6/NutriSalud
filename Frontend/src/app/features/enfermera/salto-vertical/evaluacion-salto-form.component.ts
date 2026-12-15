@@ -41,6 +41,10 @@ import { EvaluacionService } from '../../../core/services/evaluacion.service';
 import { TrabajadorService } from '../../../core/services/trabajador.service';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
 import { ClasificacionSaltoDialogComponent } from './clasificacion-salto-dialog.component';
+import { MatSelectModule } from '@angular/material/select';
+import { ProtocoloService } from '../../../core/services/protocolo.service';
+import { ProtocoloVersionResponse } from '../../../core/models/protocolo.model';
+
 
 const alcanceSaltoValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const reposo = control.get('alcanceReposoCm')?.value as number | null;
@@ -70,6 +74,7 @@ const trabajadorSeleccionadoValido: ValidatorFn = (control: AbstractControl): Va
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    MatSelectModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -193,6 +198,19 @@ const trabajadorSeleccionadoValido: ValidatorFn = (control: AbstractControl): Va
                   El alcance con salto debe ser mayor o igual al alcance en reposo.
                 </p>
               }
+              
+              <mat-form-field appearance="outline" class="w-full md:col-span-2">
+                <mat-label>Protocolo (opcional)</mat-label>
+                <mat-select formControlName="protocoloVersionId">
+                  <mat-option [value]="null">Sin protocolo específico</mat-option>
+                  @for (version of versionesAprobadas(); track version.id) {
+                    <mat-option [value]="version.id">
+                      {{ version.nombreProtocolo }} · v{{ version.numeroVersion }}
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-hint>Solo se listan versiones de protocolo aprobadas.</mat-hint>
+              </mat-form-field>
 
               <div class="mt-2 flex flex-wrap gap-3 md:col-span-2">
                 <button mat-flat-button type="submit" class="ns-primary-button" [disabled]="guardando()">
@@ -250,6 +268,7 @@ export class EvaluacionSaltoFormComponent {
   private readonly evaluacionService = inject(EvaluacionService);
   private readonly trabajadorService = inject(TrabajadorService);
   private readonly trigger = viewChild<MatAutocompleteTrigger>('trigger');
+  private readonly protocoloService = inject(ProtocoloService);
 
   readonly hoy = fechaHoy();
   readonly form = this.fb.group(
@@ -264,6 +283,7 @@ export class EvaluacionSaltoFormComponent {
         Validators.min(100),
         Validators.max(280),
       ]),
+      protocoloVersionId: this.fb.control<number | null>(null),
       alcanceSaltoCm: this.fb.control<number | null>(null, [
         Validators.required,
         Validators.min(100),
@@ -278,6 +298,7 @@ export class EvaluacionSaltoFormComponent {
   readonly esEdicion = signal(false);
   readonly evaluacionId = signal<number | null>(null);
   readonly trabajadores = signal<TrabajadorResponse[]>([]);
+  readonly versionesAprobadas = signal<ProtocoloVersionResponse[]>([]);
   readonly termino = signal('');
   readonly valorBusqueda = toSignal(this.form.controls['trabajadorBusqueda'].valueChanges, {
     initialValue: this.form.controls['trabajadorBusqueda'].value,
@@ -333,6 +354,7 @@ export class EvaluacionSaltoFormComponent {
 
     forkJoin({
       trabajadores: this.trabajadorService.listar(),
+      versiones: this.protocoloService.listarVersionesAprobadas(),
       evaluacion: id === null ? of(null) : this.evaluacionService.obtenerSalto(id),
     })
       .pipe(
@@ -340,8 +362,9 @@ export class EvaluacionSaltoFormComponent {
         finalize(() => this.cargando.set(false)),
       )
       .subscribe({
-        next: ({ trabajadores, evaluacion }) => {
+        next: ({ trabajadores, versiones, evaluacion }) => {
           this.trabajadores.set(trabajadores);
+          this.versionesAprobadas.set(versiones);
           if (!evaluacion) {
             return;
           }
@@ -361,6 +384,7 @@ export class EvaluacionSaltoFormComponent {
             trabajadorBusqueda: trabajador ? this.nombreCompleto(trabajador) : evaluacion.nombreTrabajador,
             alcanceReposoCm: evaluacion.alcanceReposoCm,
             alcanceSaltoCm: evaluacion.alcanceSaltoCm,
+            protocoloVersionId: evaluacion.protocoloVersionId ?? null,
           });
           this.form.controls['trabajadorId'].disable();
           this.form.controls['trabajadorBusqueda'].disable();
@@ -428,6 +452,7 @@ export class EvaluacionSaltoFormComponent {
       trabajadorId: Number(raw.trabajadorId),
       alcanceReposoCm: Number(raw.alcanceReposoCm),
       alcanceSaltoCm: Number(raw.alcanceSaltoCm),
+      protocoloVersionId: raw.protocoloVersionId ?? null,
     };
     const id = this.evaluacionId();
     const peticion$ =
