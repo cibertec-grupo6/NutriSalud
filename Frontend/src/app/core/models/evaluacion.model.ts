@@ -37,6 +37,7 @@ export interface EvaluacionSaltoRequest {
   trabajadorId: number;
   alcanceReposoCm: number;
   alcanceSaltoCm: number;
+  protocoloVersionId?: number | null;
 }
 
 export interface EvaluacionSaltoResponse {
@@ -55,11 +56,14 @@ export interface EvaluacionSaltoResponse {
   //le indicamos a Angular que la respuesta del Backend contiene un campo adicional de tipo texto, cuyo contenido podremos mostrar en pantalla.
   protocolo: string;
   
-  
   nombreEvaluador: string;
   cargoEvaluador: string;
   documentoTrabajador: string;
   razonSocialEmpresa: string;
+
+  protocoloVersionId?: number | null;
+  nombreProtocolo?: string;
+  numeroVersionProtocolo?: number;
 }
 
 const ETIQUETAS_IMC: Record<ClasificacionIMC, string> = {

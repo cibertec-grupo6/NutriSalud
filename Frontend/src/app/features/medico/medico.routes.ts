@@ -6,7 +6,7 @@ import { MedicoLayoutComponent } from './layout/medico-layout.component';
 import { MedicoDashboardComponent } from './dashboard/medico-dashboard.component';
 import { EvaluacionIMCDetalleComponent } from '../shared/evaluaciones/evaluacion-imc-detalle.component';
 import { EvaluacionSaltoDetalleComponent } from '../enfermera/salto-vertical/evaluacion-salto-detalle.component';
-
+import { ProtocolosSaltoComponent } from './protocolos/protocolos-salto.component';
 
 export const MEDICO_ROUTES: Routes = [
   {
@@ -63,12 +63,7 @@ export const MEDICO_ROUTES: Routes = [
       },
       {
         path: 'protocolos-salto',
-        component: ProximamenteComponent,
-        data: {
-          titulo: 'Protocolos de salto',
-          descripcion: 'Los protocolos de salto vertical estarán disponibles pronto.',
-          icono: 'fitness_center',
-        },
+        component: ProtocolosSaltoComponent,
       },
       { path: 'perfil', component: PerfilComponent },
     ],
