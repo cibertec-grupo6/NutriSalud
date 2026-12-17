@@ -110,14 +110,20 @@ CREATE TABLE IF NOT EXISTS envio_resultado_imc (
 );
 
 
+CREATE TABLE correccion_evaluacion (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tipo_evaluacion VARCHAR(20) NOT NULL,
+    evaluacion_id BIGINT NOT NULL,
+    valores_anteriores TEXT NOT NULL,
+    motivo TEXT NOT NULL,
+    usuario_id BIGINT NOT NULL,
+    fecha_correccion DATETIME NOT NULL,
+    CONSTRAINT fk_correccion_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id)
+);
+
 
 SHOW CREATE TABLE nutrisalud_db.envio_resultado_imc;
 select * from evaluacion_salto;
-
-
-
-
-
 
 
 USE nutrisalud_db;
@@ -133,10 +139,6 @@ SELECT id, nombres, apellidos, correo, rol, activo
 FROM usuario;
 
 
-
-
-
-
 USE nutrisalud_db;
 
 SHOW TABLES LIKE 'envio_resultado_imc';
@@ -144,8 +146,6 @@ SHOW TABLES LIKE 'envio_resultado_imc';
 DESCRIBE envio_resultado_imc;
 
 SELECT * FROM envio_resultado_imc;
-
-
 
 
 SELECT
