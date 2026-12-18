@@ -2,6 +2,7 @@ package pe.com.nutrisalud.api.service.impl;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import pe.com.nutrisalud.api.exception.ResourceNotFoundException;
@@ -10,8 +11,10 @@ import pe.com.nutrisalud.api.model.dto.response.PerfilUsuarioResponse;
 import pe.com.nutrisalud.api.model.dto.response.UsuarioResponse;
 import pe.com.nutrisalud.api.model.entity.Cargo;
 import pe.com.nutrisalud.api.model.entity.Usuario;
+import pe.com.nutrisalud.api.model.enums.TipoEventoAuditoria;
 import pe.com.nutrisalud.api.repository.ICargoRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
+import pe.com.nutrisalud.api.service.AuditoriaService;
 import pe.com.nutrisalud.api.service.IUsuarioService;
 
 import java.util.List;
@@ -26,6 +29,8 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	private final PasswordEncoder passwordEncoder;
 
 	private final ICargoRepository cargoRepo;
+
+	private final AuditoriaService auditoriaService;
 	
 	@Override
 	public void cambiarMiPassword(String correo, String passwordActual, String passwordNueva) {
@@ -43,6 +48,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	}
 
 	@Override
+	@Transactional
 	public void resetearPasswordPorAdmin(Long usuarioId, String nuevaPassword) {
 		
 		Usuario usuario = usuarioRepo.findById(usuarioId)
@@ -50,9 +56,14 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	
 		usuario.setPassword(passwordEncoder.encode(nuevaPassword));
 		usuarioRepo.save(usuario);
+
+		// HU26 CA02: solo queda constancia del evento, nunca la contraseña
+		auditoriaService.registrarCambioAdministrativo(
+				TipoEventoAuditoria.CONTRASENA_RESTABLECIDA, usuario, "Restablecida por el administrador");
 	}
 
 	@Override
+	@Transactional
 	public UsuarioResponse crearUsuario(UsuarioRequest request) {
 		// 1. Validar que el correo no exista
 		if (usuarioRepo.existsByCorreo(request.getCorreo())) {
@@ -78,7 +89,14 @@ public class UsuarioServiceImpl implements IUsuarioService {
 				.activo(true) // Por defecto se crea activo
 				.build();
 
-		return mapToResponse(usuarioRepo.save(nuevoUsuario));
+		Usuario guardado = usuarioRepo.save(nuevoUsuario);
+
+		// HU26 CA02: constancia de la cuenta creada
+		auditoriaService.registrarCambioAdministrativo(
+				TipoEventoAuditoria.CUENTA_CREADA, guardado,
+				"Rol: " + guardado.getRol() + "; Cargo: " + cargo.getNombre());
+
+		return mapToResponse(guardado);
 	}
 
 	@Override
@@ -89,6 +107,7 @@ public class UsuarioServiceImpl implements IUsuarioService {
 	}
 
 	@Override
+	@Transactional
 	public UsuarioResponse cambiarEstadoUsuario(Long id, Boolean activo) {
 		Usuario usuario = usuarioRepo.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con ID: " + id));
@@ -98,8 +117,21 @@ public class UsuarioServiceImpl implements IUsuarioService {
 			throw new IllegalArgumentException("No se puede desactivar el usuario administrador principal.");
 		}
 
+		boolean estabaActivo = Boolean.TRUE.equals(usuario.getActivo());
 		usuario.setActivo(activo);
-		return mapToResponse(usuarioRepo.save(usuario));
+		Usuario actualizado = usuarioRepo.save(usuario);
+
+		// HU26 CA02: solo se registra si el estado realmente cambió
+		if (estabaActivo != Boolean.TRUE.equals(activo)) {
+			auditoriaService.registrarCambioAdministrativo(
+					Boolean.TRUE.equals(activo)
+							? TipoEventoAuditoria.CUENTA_ACTIVADA
+							: TipoEventoAuditoria.CUENTA_DESACTIVADA,
+					actualizado,
+					"Estado anterior: " + (estabaActivo ? "activa" : "inactiva"));
+		}
+
+		return mapToResponse(actualizado);
 	}
 
 	@Override

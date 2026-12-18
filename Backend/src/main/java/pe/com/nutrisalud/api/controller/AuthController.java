@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import pe.com.nutrisalud.api.model.dto.request.LoginRequest;
 import pe.com.nutrisalud.api.model.dto.response.LoginResponse;
 import pe.com.nutrisalud.api.security.JwtTokenProvider;
+import pe.com.nutrisalud.api.service.AuditoriaService;
 
 @RequiredArgsConstructor
 @RestController
@@ -24,6 +25,7 @@ public class AuthController {
 	private final AuthenticationManager authenticationManager;
 	private final JwtTokenProvider tokenProvider;
 	private final UserDetailsService userDetailsService;
+	private final AuditoriaService auditoriaService;
 	
 	
 	 @PostMapping("/login")
@@ -39,8 +41,13 @@ public class AuthController {
 	            var userDetails = userDetailsService.loadUserByUsername(loginRequest.getCorreo());
 	            String rol = userDetails.getAuthorities().iterator().next().getAuthority();
 
+	            // HU26 CA01: registra el intento exitoso (sin contraseña ni token)
+	            auditoriaService.registrarInicioSesion(loginRequest.getCorreo(), true);
+
 	            return ResponseEntity.ok(new LoginResponse(jwt, "Bearer", loginRequest.getCorreo(), rol));
 	        } catch (Exception e) {
+	            // HU26 CA01: registra el intento fallido
+	            auditoriaService.registrarInicioSesion(loginRequest.getCorreo(), false);
 	            return ResponseEntity.badRequest().body("Credenciales inválidas: " + e.getMessage());
 	        }
 	    }
