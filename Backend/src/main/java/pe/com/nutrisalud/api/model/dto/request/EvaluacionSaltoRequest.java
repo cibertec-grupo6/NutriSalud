@@ -23,4 +23,6 @@ public class EvaluacionSaltoRequest {
     private Double alcanceSaltoCm;
     
     private Long protocoloVersionId; // opcional: si se envía, debe estar APROBADO
+    
+    private String motivo;
 }

@@ -10,7 +10,7 @@ public interface IEvaluacionIMCService {
 
     List<EvaluacionIMCResponse> listarTodas();
 
-    EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest);
+    EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest request, String correoUsuario);
 
     // 1. Solo cambia el estado a APROBADO
     EvaluacionIMCResponse aprobarEvaluacion(Long evaluacionId, String correoMedico);

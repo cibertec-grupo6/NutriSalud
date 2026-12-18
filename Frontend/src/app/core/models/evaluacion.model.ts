@@ -13,6 +13,7 @@ export interface EvaluacionIMCRequest {
   trabajadorId: number;
   pesoKg: number;
   tallaM: number;
+  motivo?: string;
 }
 
 export interface EvaluacionIMCResponse {
@@ -38,6 +39,7 @@ export interface EvaluacionSaltoRequest {
   alcanceReposoCm: number;
   alcanceSaltoCm: number;
   protocoloVersionId?: number | null;
+  motivo?: string;
 }
 
 export interface EvaluacionSaltoResponse {

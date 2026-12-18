@@ -43,8 +43,9 @@ public class EvaluacionIMCController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ENFERMERA')")
     public ResponseEntity<EvaluacionIMCResponse> actualizarEvaluacion(@PathVariable Long id,
-                                                                      @Valid @RequestBody EvaluacionIMCRequest evaluacionIMCRequest) {
-        return ResponseEntity.ok(evaluacionIMCService.actualizarIMC(id, evaluacionIMCRequest));
+            @Valid @RequestBody EvaluacionIMCRequest request) {
+        String correo = SecurityContextHolder.getContext().getAuthentication().getName();
+        return ResponseEntity.ok(evaluacionIMCService.actualizarIMC(id, request, correo));
     }
 
     @PutMapping("/{id}/aprobar")

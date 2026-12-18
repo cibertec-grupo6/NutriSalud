@@ -17,4 +17,6 @@ public class EvaluacionIMCRequest {
     @NotNull(message = "La talla es obligatoria")
     @Positive(message = "La talla debe ser mayor a cero")
     private Double tallaM;
+    
+    private String motivo;
 }
