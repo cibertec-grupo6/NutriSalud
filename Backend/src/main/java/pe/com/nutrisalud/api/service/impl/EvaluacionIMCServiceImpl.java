@@ -12,9 +12,11 @@ import pe.com.nutrisalud.api.model.entity.Usuario;
 import pe.com.nutrisalud.api.model.enums.ClasificacionIMC;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 import pe.com.nutrisalud.api.model.enums.Rol;
+import pe.com.nutrisalud.api.model.enums.TipoEvaluacion;
 import pe.com.nutrisalud.api.repository.IEvaluacionIMCRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
+import pe.com.nutrisalud.api.service.CorreccionAuditoriaService;
 import pe.com.nutrisalud.api.service.EmailService;
 import pe.com.nutrisalud.api.service.IEvaluacionIMCService;
 import pe.com.nutrisalud.api.util.IMCCalculator;
@@ -33,6 +35,7 @@ import pe.com.nutrisalud.api.util.PdfGeneratorService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +48,8 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
     private final EmailService emailService;
     private final EnvioResultadoIMCService envioResultadoIMCService;
     private final PlatformTransactionManager transactionManager;
+    private final CorreccionAuditoriaService correccionAuditoriaService;
+    
     @Override
     public EvaluacionIMCResponse registrarYCalcularIMC(EvaluacionIMCRequest evaluacionIMCRequest, String correoEvaluador) {
         // Validar si el trabjador existe
@@ -88,7 +93,7 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
 
     @Override
     @Transactional
-    public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest evaluacionIMCRequest) {
+    public EvaluacionIMCResponse actualizarIMC(Long evaluacionId, EvaluacionIMCRequest request, String correoUsuario) {
         EvaluacionIMC evaluacion = evaluacionIMCRepo.buscarPorIdConBloqueo(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación IMC no encontrada con ID: " + evaluacionId));
 
@@ -96,11 +101,18 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
             throw new IllegalStateException("Solo se pueden corregir evaluaciones con estado PENDIENTE.");
         }
 
-        double imc = IMCCalculator.calcularIMC(evaluacionIMCRequest.getPesoKg(), evaluacionIMCRequest.getTallaM());
+        Usuario usuario = usuarioRepo.findByCorreo(correoUsuario)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        correccionAuditoriaService.registrar(TipoEvaluacion.IMC, evaluacion.getId(), usuario, request.getMotivo(),
+                Map.of("pesoKg", evaluacion.getPesoKg(), "tallaM", evaluacion.getTallaM(),
+                       "imcCalculado", evaluacion.getImcCalculado(), "clasificacion", evaluacion.getClasificacion()));
+
+        double imc = IMCCalculator.calcularIMC(request.getPesoKg(), request.getTallaM());
         double imcRedondeado = IMCCalculator.redondear(imc);
 
-        evaluacion.setPesoKg(evaluacionIMCRequest.getPesoKg());
-        evaluacion.setTallaM(evaluacionIMCRequest.getTallaM());
+        evaluacion.setPesoKg(request.getPesoKg());
+        evaluacion.setTallaM(request.getTallaM());
         evaluacion.setImcCalculado(imcRedondeado);
         evaluacion.setClasificacion(IMCCalculator.determinarClasificacionIMC(imcRedondeado));
 

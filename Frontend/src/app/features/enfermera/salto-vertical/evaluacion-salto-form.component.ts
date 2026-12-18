@@ -193,6 +193,16 @@ const trabajadorSeleccionadoValido: ValidatorFn = (control: AbstractControl): Va
                 }
               </mat-form-field>
 
+              @if (esEdicion()) {
+                  <mat-form-field appearance="outline" class="w-full md:col-span-2">
+                    <mat-label>Motivo de la corrección</mat-label>
+                    <textarea matInput formControlName="motivo" rows="2"></textarea>
+                    @if (form.controls['motivo'].hasError('required')) {
+                      <mat-error>El motivo es obligatorio para corregir una medición.</mat-error>
+                    }
+                  </mat-form-field>
+              }
+
               @if (form.hasError('alcanceSaltoMenor')) {
                 <p class="-mt-1 text-xs font-medium text-[#C8102E] md:col-span-2">
                   El alcance con salto debe ser mayor o igual al alcance en reposo.
@@ -284,6 +294,7 @@ export class EvaluacionSaltoFormComponent {
         Validators.max(280),
       ]),
       protocoloVersionId: this.fb.control<number | null>(null),
+      motivo: this.fb.control<string | null>(null), 
       alcanceSaltoCm: this.fb.control<number | null>(null, [
         Validators.required,
         Validators.min(100),
@@ -378,6 +389,8 @@ export class EvaluacionSaltoFormComponent {
           }
           const trabajador = trabajadores.find((item) => item.id === evaluacion.trabajadorId);
           this.esEdicion.set(true);
+          this.form.controls['motivo'].setValidators(Validators.required);
+          this.form.controls['motivo'].updateValueAndValidity();
           this.evaluacionId.set(evaluacion.id);
           this.form.patchValue({
             trabajadorId: evaluacion.trabajadorId,
@@ -453,6 +466,7 @@ export class EvaluacionSaltoFormComponent {
       alcanceReposoCm: Number(raw.alcanceReposoCm),
       alcanceSaltoCm: Number(raw.alcanceSaltoCm),
       protocoloVersionId: raw.protocoloVersionId ?? null,
+      motivo: raw.motivo ?? undefined, 
     };
     const id = this.evaluacionId();
     const peticion$ =

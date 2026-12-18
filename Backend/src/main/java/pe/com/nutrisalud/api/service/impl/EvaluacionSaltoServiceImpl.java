@@ -14,10 +14,12 @@ import pe.com.nutrisalud.api.model.enums.ClasificacionSalto;
 import pe.com.nutrisalud.api.model.enums.EstadoEvaluacion;
 import pe.com.nutrisalud.api.model.enums.EstadoProtocoloVersion;
 import pe.com.nutrisalud.api.model.enums.Rol;
+import pe.com.nutrisalud.api.model.enums.TipoEvaluacion;
 import pe.com.nutrisalud.api.repository.IEvaluacionSaltoRepository;
 import pe.com.nutrisalud.api.repository.IProtocoloVersionRepository;
 import pe.com.nutrisalud.api.repository.ITrabajadorRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
+import pe.com.nutrisalud.api.service.CorreccionAuditoriaService;
 import pe.com.nutrisalud.api.service.IEvaluacionSaltoService;
 import pe.com.nutrisalud.api.util.PdfGeneratorService;
 import pe.com.nutrisalud.api.util.SaltoVerticalCalculator;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Service
@@ -37,6 +40,7 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
     private final PdfGeneratorService pdfGeneratorService;
     private final pe.com.nutrisalud.api.service.NotificacionResultadoService notificacionResultadoService;
     private final IProtocoloVersionRepository protocoloVersionRepository;
+    private final CorreccionAuditoriaService correccionAuditoriaService;
 
     @Override
     public EvaluacionSaltoResponse registrarYCalcularSalto(EvaluacionSaltoRequest request, String correoEvaluador) {
@@ -97,7 +101,7 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
 
     @Override
     @Transactional
-    public EvaluacionSaltoResponse actualizarSalto(Long evaluacionId, EvaluacionSaltoRequest request) {
+    public EvaluacionSaltoResponse actualizarSalto(Long evaluacionId, EvaluacionSaltoRequest request, String correoUsuario) {
         EvaluacionSalto evaluacion = evaluacionSaltoRepository.buscarParaActualizar(evaluacionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Evaluación de salto no encontrada con ID: " + evaluacionId));
 
@@ -107,6 +111,13 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
         if (request.getAlcanceSaltoCm() < request.getAlcanceReposoCm()) {
             throw new IllegalArgumentException("El alcance con salto no puede ser menor que el alcance en reposo.");
         }
+
+        Usuario usuario = usuarioRepository.findByCorreo(correoUsuario)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        correccionAuditoriaService.registrar(TipoEvaluacion.SALTO_VERTICAL, evaluacion.getId(), usuario, request.getMotivo(),
+                Map.of("alcanceReposoCm", evaluacion.getAlcanceReposoCm(), "alcanceSaltoCm", evaluacion.getAlcanceSaltoCm(),
+                       "alturaSaltoCm", evaluacion.getAlturaSaltoCm(), "clasificacion", evaluacion.getClasificacionRendimiento()));
 
         double alturaSalto = SaltoVerticalCalculator.calcularAlturaSalto(request.getAlcanceSaltoCm(), request.getAlcanceReposoCm());
         double alturaRedondeada = SaltoVerticalCalculator.redondear(alturaSalto);

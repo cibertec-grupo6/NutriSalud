@@ -44,7 +44,8 @@ public class EvaluacionSaltoController {
     @PreAuthorize("hasRole('ENFERMERA')")
     public ResponseEntity<EvaluacionSaltoResponse> actualizarEvaluacion(@PathVariable Long id,
                                                                         @Valid @RequestBody EvaluacionSaltoRequest request) {
-        return ResponseEntity.ok(evaluacionSaltoService.actualizarSalto(id, request));
+    	String correo = SecurityContextHolder.getContext().getAuthentication().getName();
+    	return ResponseEntity.ok(evaluacionSaltoService.actualizarSalto(id, request, correo));
     }
 
     @PutMapping("/{id}/aprobar")

@@ -178,6 +178,16 @@ const trabajadorSeleccionadoValido: ValidatorFn = (control: AbstractControl): Va
                 }
               </mat-form-field>
 
+              @if (esEdicion()) {
+                <mat-form-field appearance="outline" class="w-full md:col-span-2">
+                  <mat-label>Motivo de la corrección</mat-label>
+                  <textarea matInput formControlName="motivo" rows="2"></textarea>
+                  @if (form.controls['motivo'].hasError('required')) {
+                    <mat-error>El motivo es obligatorio para corregir una medición.</mat-error>
+                  }
+                </mat-form-field>
+              }
+
               <div class="mt-2 flex flex-wrap gap-3 md:col-span-2">
                 <button mat-flat-button type="submit" class="ns-primary-button" [disabled]="guardando()">
                   <mat-icon class="!text-[18px]">save</mat-icon>
@@ -248,6 +258,7 @@ export class EvaluacionIMCFormComponent {
       Validators.min(0.5),
       Validators.max(2.5),
     ]),
+    motivo: this.fb.control(''),
   });
 
   readonly cargando = signal(true);
@@ -332,6 +343,8 @@ export class EvaluacionIMCFormComponent {
           }
           const trabajador = trabajadores.find((item) => item.id === evaluacion.trabajadorId);
           this.esEdicion.set(true);
+          this.form.controls['motivo'].setValidators(Validators.required);
+          this.form.controls['motivo'].updateValueAndValidity();
           this.evaluacionId.set(evaluacion.id);
           this.form.patchValue({
             trabajadorId: evaluacion.trabajadorId,
@@ -405,6 +418,7 @@ export class EvaluacionIMCFormComponent {
       trabajadorId: Number(raw.trabajadorId),
       pesoKg: Number(raw.pesoKg),
       tallaM: Number(raw.tallaM),
+      motivo: raw.motivo ?? undefined,
     };
     const id = this.evaluacionId();
     const peticion$ =
