@@ -10,9 +10,11 @@ import pe.com.nutrisalud.api.model.entity.Empresa;
 import pe.com.nutrisalud.api.model.entity.MedicoEmpresa;
 import pe.com.nutrisalud.api.model.entity.Usuario;
 import pe.com.nutrisalud.api.model.enums.Rol;
+import pe.com.nutrisalud.api.model.enums.TipoEventoAuditoria;
 import pe.com.nutrisalud.api.repository.IEmpresaRepository;
 import pe.com.nutrisalud.api.repository.IMedicoEmpresaRepository;
 import pe.com.nutrisalud.api.repository.IUsuarioRepository;
+import pe.com.nutrisalud.api.service.AuditoriaService;
 import pe.com.nutrisalud.api.service.IMedicoEmpresaService;
 
 import java.time.LocalDateTime;
@@ -27,6 +29,7 @@ public class MedicoEmpresaServiceImpl implements IMedicoEmpresaService {
     private final IMedicoEmpresaRepository medicoEmpresaRepository;
     private final IUsuarioRepository usuarioRepository;
     private final IEmpresaRepository empresaRepository;
+    private final AuditoriaService auditoriaService;
 
     @Override
     @Transactional(readOnly = true)
@@ -107,13 +110,19 @@ public class MedicoEmpresaServiceImpl implements IMedicoEmpresaService {
             medicoEmpresaRepository.save(asignacion);
         }
 
+        // HU26 CA02: constancia del cambio de permisos (solo ids de empresa)
+        auditoriaService.registrarCambioAdministrativo(
+                TipoEventoAuditoria.EMPRESAS_ASIGNADAS, medico,
+                "Empresas (IDs): " + idsUnicos.stream().map(String::valueOf)
+                        .collect(java.util.stream.Collectors.joining(", ")));
+
         return listarEmpresasAsignadasInterno(medico.getId());
     }
 
     @Override
     @Transactional
     public void quitarEmpresa(Long medicoId, Long empresaId) {
-        obtenerMedicoPorId(medicoId);
+        Usuario medico = obtenerMedicoPorId(medicoId);
 
         MedicoEmpresa asignacion = medicoEmpresaRepository
                 .findByMedicoIdAndEmpresaId(medicoId, empresaId)
@@ -122,6 +131,10 @@ public class MedicoEmpresaServiceImpl implements IMedicoEmpresaService {
 
         asignacion.setActivo(Boolean.FALSE);
         medicoEmpresaRepository.save(asignacion);
+
+        // HU26 CA02: constancia del permiso retirado
+        auditoriaService.registrarCambioAdministrativo(
+                TipoEventoAuditoria.EMPRESA_RETIRADA, medico, "Empresa ID: " + empresaId);
     }
 
     private List<EmpresaResponse> listarEmpresasAsignadasInterno(Long medicoId) {

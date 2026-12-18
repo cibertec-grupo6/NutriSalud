@@ -184,6 +184,12 @@ export class AdminLayoutComponent {
       breadcrumb: 'Trabajadores',
       icon: 'badge',
     },
+    {
+      path: '/admin/auditoria',
+      label: 'Auditoría',
+      breadcrumb: 'Actividad de acceso y administración',
+      icon: 'policy',
+    },
     { path: '/admin/notificaciones', label: 'Notificaciones', breadcrumb: 'Supervisión de notificaciones', icon: 'history' },
     { path: '/admin/perfil', label: 'Mi perfil', breadcrumb: 'Mi perfil', icon: 'account_circle' },
   ];

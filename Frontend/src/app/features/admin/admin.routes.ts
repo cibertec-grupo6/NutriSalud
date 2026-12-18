@@ -39,6 +39,11 @@ export const ADMIN_ROUTES: Routes = [
           import('./perfil/perfil.component').then((m) => m.PerfilComponent),
       },
       {
+        path: 'auditoria',
+        loadComponent: () =>
+          import('./auditoria/auditoria.component').then((m) => m.AuditoriaComponent),
+      },
+      {
         path: 'notificaciones',
         loadComponent: () => import('../medico/notificaciones/notificaciones.component').then((m) => m.NotificacionesComponent),
       },
