@@ -19,6 +19,7 @@ import {
 import { TrabajadorResponse } from '../../../core/models/trabajador.model';
 import { DashboardService, FiltrosDashboard } from '../../../core/services/dashboard.service';
 import { mostrarErrorHttp } from '../../../core/utils/http-error.util';
+import { TrazabilidadConsolidadaComponent } from './trazabilidad-consolidada.component';
 import { AnalisisEmpresaComponent } from './analisis-empresa.component';
 
 @Component({
@@ -26,6 +27,7 @@ import { AnalisisEmpresaComponent } from './analisis-empresa.component';
   standalone: true,
   imports: [
     AnalisisEmpresaComponent,
+    TrazabilidadConsolidadaComponent,
     DecimalPipe,
     FormsModule,
     NgClass,
@@ -82,7 +84,13 @@ import { AnalisisEmpresaComponent } from './analisis-empresa.component';
           <mat-icon class="!h-5 !w-5 !text-[20px]">fact_check</mat-icon>
           Evaluaciones registradas
         </button>
+        <button type="button" role="tab" [attr.aria-selected]="tabActiva() === 'trazabilidad'"
+          [ngClass]="tabActiva() === 'trazabilidad' ? 'bg-[#00365A] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'"
+          class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold" (click)="cambiarTab('trazabilidad')">
+          <mat-icon class="!h-5 !w-5 !text-[20px]">history</mat-icon> Trazabilidad de evaluaciones
+        </button>
       </div>
+      @if (tabActiva() === 'trazabilidad') { <app-trazabilidad-consolidada class="mt-5 block" /> }
 
       <!-- Pestaña 1 - HU17/HU18: indicadores, distribución y tendencia -->
       @if (tabActiva() === 'indicadores') {
@@ -182,7 +190,7 @@ import { AnalisisEmpresaComponent } from './analisis-empresa.component';
               class="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm hover:bg-slate-50"
             >
               <span>{{ e.nombreTrabajador }} — IMC {{ e.imcCalculado | number: '1.2-2' }} ({{ etiquetaClasificacionIMC(e.clasificacion) }})</span>
-              <span class="text-slate-400">{{ formatearFechaEvaluacion(e.fechaEvaluacion) }}</span>
+              <span class="text-slate-400">{{ formatearFechaEvaluacion(e.fechaEvaluacion) }} <mat-icon class="!text-[18px] align-middle">visibility</mat-icon></span>
             </a>
           }
 
@@ -217,7 +225,7 @@ export class MedicoDashboardComponent {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly tabActiva = signal<'indicadores' | 'evaluaciones'>('indicadores');
+  readonly tabActiva = signal<'indicadores' | 'evaluaciones' | 'trazabilidad'>('indicadores');
 
   readonly empresas = signal<EmpresaResponse[]>([]);
   readonly trabajadores = signal<TrabajadorResponse[]>([]);
@@ -242,13 +250,13 @@ export class MedicoDashboardComponent {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        this.tabActiva.set(params.get('tab') === 'evaluaciones' ? 'evaluaciones' : 'indicadores');
+        this.tabActiva.set(params.get('tab') === 'trazabilidad' ? 'trazabilidad' : params.get('tab') === 'evaluaciones' ? 'evaluaciones' : 'indicadores');
       });
 
     this.cargarEmpresas();
   }
 
-  cambiarTab(tab: 'indicadores' | 'evaluaciones'): void {
+  cambiarTab(tab: 'indicadores' | 'evaluaciones' | 'trazabilidad'): void {
     this.tabActiva.set(tab);
     void this.router.navigate([], {
       relativeTo: this.route,

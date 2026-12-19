@@ -19,16 +19,18 @@ public class CorreccionAuditoriaService {
     private final JsonMapper jsonMapper;
 
     public void registrar(TipoEvaluacion tipo, Long evaluacionId, Usuario usuario,
-                           String motivo, Map<String, Object> valoresAnteriores) {
+                           String motivo, Map<String, Object> valoresAnteriores, Map<String, Object> valoresNuevos) {
         if (motivo == null || motivo.isBlank()) {
             throw new IllegalArgumentException("El motivo de la corrección es obligatorio.");
         }
+        java.util.Objects.requireNonNull(valoresNuevos, "Los valores nuevos son obligatorios.");
         String snapshot = jsonMapper.writeValueAsString(valoresAnteriores);
 
         correccionRepo.save(CorreccionEvaluacion.builder()
                 .tipoEvaluacion(tipo)
                 .evaluacionId(evaluacionId)
                 .valoresAnteriores(snapshot)
+                .valoresNuevos(jsonMapper.writeValueAsString(valoresNuevos))
                 .motivo(motivo)
                 .usuario(usuario)
                 .fechaCorreccion(LocalDateTime.now())
