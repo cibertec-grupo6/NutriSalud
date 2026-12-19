@@ -1,3 +1,5 @@
+import { TokenStorageService } from '../../../core/services/token-storage.service';
+import { TrazabilidadDialogComponent } from '../../shared/evaluaciones/trazabilidad-dialog.component';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -111,7 +113,12 @@ import { ClasificacionSaltoDialogComponent } from './clasificacion-salto-dialog.
 			      Corregir medición
 			    </button>
 			  }
-			  <button mat-stroked-button type="button" [routerLink]="volverUrl">
+			  @if (puedeConsultarTrazabilidad) {
+                <button mat-stroked-button type="button" (click)="abrirTrazabilidad(evaluacion.id)">
+                  <mat-icon>history</mat-icon> Ver trazabilidad
+                </button>
+              }
+              <button mat-stroked-button type="button" [routerLink]="volverUrl">
 			    Volver al listado
 			  </button>
 			</div>
@@ -210,6 +217,15 @@ export class EvaluacionSaltoDetalleComponent {
         next: (evaluacion) => this.evaluacion.set(evaluacion),
         error: (error: HttpErrorResponse) => mostrarErrorHttp(error, this.snackBar),
       });
+  }
+
+  readonly puedeConsultarTrazabilidad = this.route.snapshot.data['permitirEdicion'] === false && inject(TokenStorageService).getRol() === 'MEDICO';
+
+  abrirTrazabilidad(id: number): void {
+    if (!this.puedeConsultarTrazabilidad) return;
+    this.dialog.open(TrazabilidadDialogComponent, {
+      data: { tipo: 'salto', id }, width: '760px', maxWidth: '95vw', maxHeight: '90vh',
+    });
   }
 
   abrirTabla(): void {

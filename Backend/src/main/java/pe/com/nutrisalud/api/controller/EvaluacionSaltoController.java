@@ -1,6 +1,8 @@
 package pe.com.nutrisalud.api.controller;
 
 import jakarta.validation.Valid;
+import pe.com.nutrisalud.api.model.dto.response.TrazabilidadEvaluacionResponse;
+import pe.com.nutrisalud.api.service.TrazabilidadEvaluacionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/evaluaciones/salto")
 public class EvaluacionSaltoController {
-
+	private final TrazabilidadEvaluacionService trazabilidadService;
     private final IEvaluacionSaltoService evaluacionSaltoService;
 
     @GetMapping
@@ -71,4 +73,14 @@ public class EvaluacionSaltoController {
         String correoMedico = SecurityContextHolder.getContext().getAuthentication().getName();
         return ResponseEntity.ok(evaluacionSaltoService.enviarEvaluacion(id, correoMedico));
     }
+
+    // HU25 - Consultar trazabilidad de salto vertical
+    @GetMapping("/{id}/trazabilidad")
+    @PreAuthorize("hasRole('MEDICO')")
+    public TrazabilidadEvaluacionResponse consultarTrazabilidad(
+            @PathVariable Long id) {
+
+        return trazabilidadService.consultarSalto(id);
+    }
+
 }

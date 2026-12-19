@@ -1,0 +1,38 @@
+<section class="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+  <p class="text-sm text-slate-600">Consulta los intentos de envío registrados.</p>
+  <label class="mt-3 block text-sm">Buscar trabajador, DNI o empresa
+    <input class="block w-full rounded border p-2" [value]="buscar()" (input)="buscar.set($any($event.target).value)" />
+  </label>
+  <details class="my-3">
+    <summary class="cursor-pointer font-semibold text-[#00365A]">Filtros</summary>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <label>Evaluación <select class="block w-full rounded border p-2" [value]="tipo()" (change)="tipo.set($any($event.target).value)"><option value="">Todas</option><option value="IMC">IMC</option><option value="SALTO_VERTICAL">Salto vertical</option></select></label>
+      <label>Estado <select class="block w-full rounded border p-2" [value]="estado()" (change)="estado.set($any($event.target).value)"><option value="">Todos</option><option>Aceptado por servidor</option><option>Fallido</option><option>En proceso</option><option>Indeterminado</option></select></label>
+      <label>Desde <input class="block w-full rounded border p-2" type="date" [value]="desde()" (input)="desde.set($any($event.target).value)" /></label>
+      <label>Hasta <input class="block w-full rounded border p-2" type="date" [value]="hasta()" (input)="hasta.set($any($event.target).value)" /></label>
+    </div>
+    <button type="button" class="mt-3 rounded border px-3 py-2" (click)="limpiar()">Limpiar filtros</button>
+  </details>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-[#00365A]"><tr><th scope="col" class="p-3">Trabajador</th><th scope="col" class="p-3">Evaluación</th><th scope="col" class="p-3">Destinatario</th><th scope="col" class="p-3">Fecha y hora</th><th scope="col" class="p-3">Estado</th><th scope="col" class="p-3">Detalle</th></tr></thead>
+      <tbody>
+        @for (f of filas(); track f.e.tipo + '-' + f.e.evaluacionId + '-' + f.i.id) {
+          <tr class="border-b border-slate-200 align-top">
+            <td class="p-3">{{ f.e.trabajador }}<div class="text-xs text-slate-500">{{ f.e.empresa }}</div></td>
+            <td class="p-3">{{ f.e.tipo === 'IMC' ? 'IMC' : 'Salto vertical' }} #{{ f.e.evaluacionId }}</td>
+            <td class="p-3 break-all">{{ f.i.destinatario || 'Sin correo registrado' }}</td>
+            <td class="p-3">{{ f.i.fechaIntento | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td class="p-3">
+              <span class="inline-block rounded-full px-3 py-1 text-xs font-semibold"
+                [style.background-color]="f.i.estado === 'ENVIADO' || f.i.estado === 'ACEPTADO_SMTP' ? '#DCFCE7' : f.i.estado === 'FALLIDO' ? '#FEE2E2' : f.i.estado === 'EN_PROCESO' ? '#DBEAFE' : '#FEF3C7'"
+                [style.color]="f.i.estado === 'ENVIADO' || f.i.estado === 'ACEPTADO_SMTP' ? '#166534' : f.i.estado === 'FALLIDO' ? '#991B1B' : f.i.estado === 'EN_PROCESO' ? '#1E40AF' : '#92400E'">{{ etiqueta(f.i.estado) }}</span>
+            </td>
+            <td class="p-3"><details><summary class="cursor-pointer">Ver detalle</summary><p>Solicitado por: {{ f.i.nombreSolicitante }}</p><p>Estado original: {{ f.i.estado }}</p>@if (f.i.error) { <p>{{ f.i.error }}</p> }</details></td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="p-4">No se encontraron intentos registrados.</td></tr> }
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-3 text-xs text-slate-500">{{ filas().length }} {{ filas().length === 1 ? 'intento' : 'intentos' }}. La aceptación por el servidor no confirma la recepción del correo.</p>
+</section>

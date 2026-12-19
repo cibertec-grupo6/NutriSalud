@@ -115,9 +115,8 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
         Usuario usuario = usuarioRepository.findByCorreo(correoUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        correccionAuditoriaService.registrar(TipoEvaluacion.SALTO_VERTICAL, evaluacion.getId(), usuario, request.getMotivo(),
-                Map.of("alcanceReposoCm", evaluacion.getAlcanceReposoCm(), "alcanceSaltoCm", evaluacion.getAlcanceSaltoCm(),
-                       "alturaSaltoCm", evaluacion.getAlturaSaltoCm(), "clasificacion", evaluacion.getClasificacionRendimiento()));
+        Map<String, Object> valoresAnteriores = Map.of("alcanceReposoCm", evaluacion.getAlcanceReposoCm(), "alcanceSaltoCm", evaluacion.getAlcanceSaltoCm(),
+                       "alturaSaltoCm", evaluacion.getAlturaSaltoCm(), "clasificacion", evaluacion.getClasificacionRendimiento());
 
         double alturaSalto = SaltoVerticalCalculator.calcularAlturaSalto(request.getAlcanceSaltoCm(), request.getAlcanceReposoCm());
         double alturaRedondeada = SaltoVerticalCalculator.redondear(alturaSalto);
@@ -126,6 +125,10 @@ public class EvaluacionSaltoServiceImpl implements IEvaluacionSaltoService {
         evaluacion.setAlcanceSaltoCm(request.getAlcanceSaltoCm());
         evaluacion.setAlturaSaltoCm(alturaRedondeada);
         evaluacion.setClasificacionRendimiento(SaltoVerticalCalculator.determinarClasificacion(alturaRedondeada));
+
+        correccionAuditoriaService.registrar(TipoEvaluacion.SALTO_VERTICAL, evaluacion.getId(), usuario, request.getMotivo(),
+                valoresAnteriores, Map.of("alcanceReposoCm", evaluacion.getAlcanceReposoCm(), "alcanceSaltoCm", evaluacion.getAlcanceSaltoCm(),
+                       "alturaSaltoCm", evaluacion.getAlturaSaltoCm(), "clasificacion", evaluacion.getClasificacionRendimiento()));
 
         return mapToResponse(evaluacionSaltoRepository.save(evaluacion));
     }
