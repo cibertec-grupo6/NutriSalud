@@ -1,6 +1,8 @@
 import { DatePipe, KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatTabsModule } from '@angular/material/tabs';
+import { HistorialEnviosComponent } from './historial-envios.component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -15,7 +17,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
 @Component({
   selector: 'app-notificaciones',
   standalone: true,
-  imports: [DatePipe, KeyValuePipe, MatButtonModule, MatProgressSpinnerModule],
+  imports: [DatePipe, KeyValuePipe, MatButtonModule, MatProgressSpinnerModule, MatTabsModule, HistorialEnviosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notificaciones.component.html',
   styleUrl: './notificaciones.component.scss',
@@ -29,6 +31,7 @@ export class NotificacionesComponent {
   readonly auditoria = this.rol === 'ADMIN';
   readonly esMedico = this.rol === 'MEDICO';
   readonly evaluaciones = signal<GestionNotificacion[]>([]);
+  readonly pestana = signal(0);
   readonly cargando = signal(false);
   readonly ocupado = signal(false);
   readonly error = signal(false);
@@ -103,7 +106,9 @@ export class NotificacionesComponent {
               ? 'Aprobación registrada.'
               : actual?.intentos[0]?.estado === 'FALLIDO'
                 ? 'El envío falló. Revisa el intento registrado antes de reintentar.'
-                : 'El servidor de correo aceptó el envío.';
+                 : ['ENVIADO', 'ACEPTADO_SMTP'].includes(actual?.intentos[0]?.estado ?? '')
+                  ? 'El servidor de correo aceptó el envío.'
+                  : 'El resultado del envío no está confirmado. Consulta el historial.';
           this.snackBar.open(mensaje, 'Cerrar', { duration: 6000 });
         },
         error: (error) => this.mostrarFallo(error),

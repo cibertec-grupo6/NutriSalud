@@ -1,3 +1,4 @@
+import { TrazabilidadDialogComponent } from './trazabilidad-dialog.component';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -141,7 +142,12 @@ import { EMPTY, switchMap } from 'rxjs';
 			  }
 			  
 			  
-			  <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
+			  @if (puedeConsultarTrazabilidad) {
+                <button mat-stroked-button type="button" (click)="abrirTrazabilidad(evaluacion.id)">
+                  <mat-icon>history</mat-icon> Ver trazabilidad
+                </button>
+              }
+              <button mat-stroked-button type="button" [routerLink]="volverUrl()">Volver al listado</button>
             </div>
           </div>
 
@@ -285,6 +291,15 @@ export class EvaluacionIMCDetalleComponent {
   }
   
   
+  readonly puedeConsultarTrazabilidad = this.route.snapshot.data['permitirEdicion'] === false && inject(TokenStorageService).getRol() === 'MEDICO';
+
+  abrirTrazabilidad(id: number): void {
+    if (!this.puedeConsultarTrazabilidad) return;
+    this.dialog.open(TrazabilidadDialogComponent, {
+      data: { tipo: 'imc', id }, width: '760px', maxWidth: '95vw', maxHeight: '90vh',
+    });
+  }
+
   abrirTabla(): void {
     this.dialog.open(ClasificacionIMCDialogComponent, {
       width: '100%',

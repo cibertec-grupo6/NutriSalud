@@ -29,6 +29,9 @@ public class CorreccionEvaluacion {
     @Column(name = "valores_anteriores", nullable = false, columnDefinition = "TEXT")
     private String valoresAnteriores;
 
+    @Column(name = "valores_nuevos", columnDefinition = "TEXT")
+    private String valoresNuevos;
+
     @Column(name = "motivo", nullable = false, columnDefinition = "TEXT")
     private String motivo;
 

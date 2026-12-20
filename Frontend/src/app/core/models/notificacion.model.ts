@@ -4,7 +4,7 @@ export interface IntentoNotificacion {
   id: number;
   destinatario: string;
   fechaIntento: string;
-  estado: 'ENVIADO' | 'FALLIDO';
+  estado: 'ENVIADO' | 'FALLIDO' | 'ACEPTADO_SMTP' | 'EN_PROCESO' | 'INDETERMINADO';
   error: string | null;
   nombreSolicitante: string;
 }

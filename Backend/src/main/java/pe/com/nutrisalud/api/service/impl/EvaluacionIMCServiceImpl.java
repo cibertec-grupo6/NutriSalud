@@ -104,9 +104,8 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
         Usuario usuario = usuarioRepo.findByCorreo(correoUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        correccionAuditoriaService.registrar(TipoEvaluacion.IMC, evaluacion.getId(), usuario, request.getMotivo(),
-                Map.of("pesoKg", evaluacion.getPesoKg(), "tallaM", evaluacion.getTallaM(),
-                       "imcCalculado", evaluacion.getImcCalculado(), "clasificacion", evaluacion.getClasificacion()));
+        Map<String, Object> valoresAnteriores = Map.of("pesoKg", evaluacion.getPesoKg(), "tallaM", evaluacion.getTallaM(),
+                       "imcCalculado", evaluacion.getImcCalculado(), "clasificacion", evaluacion.getClasificacion());
 
         double imc = IMCCalculator.calcularIMC(request.getPesoKg(), request.getTallaM());
         double imcRedondeado = IMCCalculator.redondear(imc);
@@ -115,6 +114,10 @@ public class EvaluacionIMCServiceImpl implements IEvaluacionIMCService {
         evaluacion.setTallaM(request.getTallaM());
         evaluacion.setImcCalculado(imcRedondeado);
         evaluacion.setClasificacion(IMCCalculator.determinarClasificacionIMC(imcRedondeado));
+
+        correccionAuditoriaService.registrar(TipoEvaluacion.IMC, evaluacion.getId(), usuario, request.getMotivo(),
+                valoresAnteriores, Map.of("pesoKg", evaluacion.getPesoKg(), "tallaM", evaluacion.getTallaM(),
+                       "imcCalculado", evaluacion.getImcCalculado(), "clasificacion", evaluacion.getClasificacion()));
 
         return mapToResponse(evaluacionIMCRepo.save(evaluacion));
     }
